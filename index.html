@@ -44,7 +44,7 @@
         }
 
         /* =====================================================================
-         * 2. 全域重設與響應式基底（手機與電腦原生捲動體驗）
+         * 2. 全域重設與響應式基底（嚴格防止手機版任何元素橫向撐開或裁切）
          * ===================================================================== */
         *, *::before, *::after {
             box-sizing: border-box;
@@ -53,11 +53,17 @@
 
         html {
             scroll-behavior: smooth;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+            overflow-x: clip;
         }
 
         body {
             margin: 0;
             padding: 0;
+            width: 100%;
+            max-width: 100%;
             min-height: 100dvh;
             font-family: var(--font-sans);
             color: var(--ink-espresso);
@@ -68,6 +74,7 @@
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
             overflow-x: hidden;
+            overflow-x: clip;
         }
 
         ::selection {
@@ -105,6 +112,8 @@
         .app-shell {
             position: relative;
             z-index: 2;
+            width: 100%;
+            max-width: 100%;
             min-height: 100dvh;
             display: flex;
             flex-direction: column;
@@ -114,8 +123,15 @@
             width: 100%;
             max-width: var(--container-max);
             margin: 0 auto;
-            padding-left: 22px;
-            padding-right: 22px;
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+
+        @media (min-width: 480px) {
+            .container {
+                padding-left: 22px;
+                padding-right: 22px;
+            }
         }
 
         /* =====================================================================
@@ -125,6 +141,7 @@
             position: sticky;
             top: 0;
             z-index: 30;
+            width: 100%;
             background: rgba(250, 246, 241, 0.88);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
@@ -132,17 +149,18 @@
         }
 
         .header-inner {
-            height: 66px;
+            height: 64px;
+            width: 100%;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
+            gap: 12px;
         }
 
         .brand-btn {
             text-align: left;
             min-width: 0;
-            flex-shrink: 1;
+            flex: 1 1 auto;
         }
 
         .brand-title {
@@ -225,11 +243,15 @@
          * ===================================================================== */
         .app-main {
             flex: 1;
+            width: 100%;
+            max-width: 100%;
             padding-bottom: 108px;
         }
 
         .view-section {
             display: none;
+            width: 100%;
+            max-width: 100%;
         }
 
         .view-section.is-active {
@@ -246,11 +268,16 @@
          * 5. 分頁一：主頁 (Overview)
          * ===================================================================== */
         .hero-wrap {
-            padding: 34px 0 28px;
+            padding: 32px 0 26px;
             display: grid;
-            grid-template-columns: 1fr;
-            gap: 26px;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 24px;
             align-items: end;
+            width: 100%;
+        }
+
+        .hero-wrap > * {
+            min-width: 0;
         }
 
         .eyebrow-row {
@@ -264,6 +291,7 @@
             width: 28px;
             height: 1px;
             background: var(--bronze);
+            flex-shrink: 0;
         }
 
         .eyebrow-text {
@@ -278,12 +306,13 @@
         .hero-headline {
             margin: 0 0 16px;
             font-family: var(--font-serif);
-            font-size: 26px;
+            font-size: 25px;
             font-weight: 600;
             line-height: 1.44;
             letter-spacing: 0.03em;
             color: var(--ink-espresso);
             white-space: pre-line;
+            overflow-wrap: break-word;
         }
 
         .hero-desc {
@@ -295,15 +324,17 @@
             color: var(--ink-walnut);
             white-space: pre-line;
             max-width: 600px;
+            overflow-wrap: break-word;
         }
 
         /* 雙欄建築統計列（已取消年份跨度，聚焦總獲獎數與涵蓋領域） */
         .stats-bar {
+            width: 100%;
             padding: 18px 0;
             border-top: 1px solid var(--hairline);
             border-bottom: 1px solid var(--hairline);
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             text-align: center;
             background: rgba(255, 255, 255, 0.35);
             border-radius: 18px;
@@ -311,6 +342,7 @@
 
         .stat-cell {
             padding: 4px 12px;
+            min-width: 0;
         }
 
         .stat-cell + .stat-cell {
@@ -338,7 +370,7 @@
 
         /* 區塊標題 */
         .section-block {
-            padding: 26px 0 12px;
+            padding: 24px 0 12px;
         }
 
         .section-head {
@@ -378,11 +410,14 @@
         /* 精選作品雜誌卡片網格 */
         .curated-list {
             display: grid;
-            grid-template-columns: 1fr;
-            gap: 22px;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 20px;
+            width: 100%;
         }
 
         .curated-card {
+            min-width: 0;
+            width: 100%;
             background: var(--surface);
             border-radius: 24px;
             overflow: hidden;
@@ -427,10 +462,11 @@
         }
 
         .card-body {
-            padding: 18px 20px 20px;
+            padding: 18px 18px 20px;
             display: flex;
             flex-direction: column;
             flex: 1;
+            min-width: 0;
         }
 
         .card-meta-row {
@@ -439,6 +475,7 @@
             justify-content: space-between;
             gap: 8px;
             margin-bottom: 10px;
+            min-width: 0;
         }
 
         .card-meta-left {
@@ -453,6 +490,7 @@
             font-style: italic;
             font-size: 13px;
             color: var(--bronze);
+            flex-shrink: 0;
         }
 
         .meta-dot {
@@ -467,6 +505,9 @@
             font-size: 11px;
             letter-spacing: 0.12em;
             color: var(--ink-roast);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .award-badge {
@@ -479,6 +520,8 @@
             font-weight: 500;
             letter-spacing: 0.06em;
             flex-shrink: 0;
+            max-width: 100%;
+            white-space: nowrap;
         }
 
         .card-title {
@@ -488,6 +531,8 @@
             font-weight: 600;
             line-height: 1.48;
             color: var(--ink-espresso);
+            overflow-wrap: break-word;
+            word-break: break-word;
             transition: color 0.2s ease;
         }
 
@@ -505,9 +550,11 @@
             font-weight: 300;
             color: var(--ink-roast);
             padding-top: 4px;
+            min-width: 0;
         }
 
         .card-org {
+            min-width: 0;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -520,7 +567,7 @@
         }
 
         .cta-wrap {
-            margin-top: 30px;
+            margin-top: 28px;
             display: flex;
             justify-content: center;
         }
@@ -570,22 +617,26 @@
         }
 
         /* =====================================================================
-         * 6. 分頁二：典藏 (Archive / Works)
+         * 6. 分頁二：典藏 (Archive / Works) — 手機版完整自適應不裁切
          * ===================================================================== */
         .page-pad {
-            padding: 28px 0 16px;
+            padding: 24px 0 16px;
+            width: 100%;
         }
 
         .archive-toolbar {
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 12px;
             margin-bottom: 18px;
+            width: 100%;
+            min-width: 0;
         }
 
         .search-wrap {
             position: relative;
             width: 100%;
+            min-width: 0;
         }
 
         .search-icon {
@@ -601,6 +652,7 @@
 
         .search-input {
             width: 100%;
+            max-width: 100%;
             padding: 10px 6px 10px 24px;
             border: none;
             border-bottom: 1px solid var(--hairline-strong);
@@ -621,20 +673,25 @@
         }
 
         .filter-row {
+            width: 100%;
+            min-width: 0;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 8px;
         }
 
+        /* 關鍵修復：加上 min-width: 0 讓篩選列在窄手機螢幕內正確水平捲動，不撐破版面 */
         .category-pills {
+            min-width: 0;
+            flex: 1 1 auto;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
             padding: 2px 0 4px;
             scrollbar-width: none;
-            flex: 1;
         }
 
         .category-pills::-webkit-scrollbar {
@@ -643,13 +700,13 @@
 
         .cat-pill {
             flex-shrink: 0;
-            padding: 6px 15px;
+            padding: 6px 12px;
             border-radius: 999px;
             border: 1px solid var(--hairline-strong);
             background: rgba(255, 255, 255, 0.82);
             color: var(--ink-walnut);
-            font-size: 12px;
-            letter-spacing: 0.08em;
+            font-size: 11.5px;
+            letter-spacing: 0.06em;
             transition: all 0.2s ease;
         }
 
@@ -666,15 +723,15 @@
 
         .sort-btn {
             flex-shrink: 0;
-            padding: 6px 12px;
+            padding: 6px 10px;
             border-radius: 999px;
             border: 1px solid var(--hairline);
-            background: rgba(255, 255, 255, 0.65);
+            background: rgba(255, 255, 255, 0.72);
             font-size: 11.5px;
             color: var(--ink-walnut);
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
             transition: all 0.2s ease;
         }
 
@@ -685,15 +742,19 @@
 
         .archive-list {
             display: grid;
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
             gap: 0;
+            width: 100%;
         }
 
         .archive-item {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
             display: flex;
             align-items: center;
-            gap: 14px;
-            padding: 16px 0;
+            gap: 12px;
+            padding: 15px 0;
             border-bottom: 1px solid var(--hairline);
             cursor: pointer;
             transition: background 0.22s ease, transform 0.22s var(--ease-out), border-color 0.22s ease;
@@ -708,13 +769,20 @@
         }
 
         .archive-thumb {
-            width: 88px;
-            height: 66px;
+            width: 78px;
+            height: 58px;
             border-radius: 12px;
             overflow: hidden;
             flex-shrink: 0;
             border: 1px solid var(--hairline);
             background: var(--latte);
+        }
+
+        @media (min-width: 420px) {
+            .archive-thumb {
+                width: 88px;
+                height: 66px;
+            }
         }
 
         .archive-thumb img,
@@ -728,6 +796,7 @@
         .archive-info {
             min-width: 0;
             flex: 1;
+            overflow: hidden;
         }
 
         .archive-top {
@@ -735,30 +804,37 @@
             align-items: center;
             gap: 6px;
             margin-bottom: 5px;
+            min-width: 0;
         }
 
         .archive-date {
             font-family: var(--font-display);
             font-size: 13px;
             color: var(--bronze);
+            flex-shrink: 0;
         }
 
         .archive-cat {
             font-size: 11px;
             color: var(--ink-roast);
-            letter-spacing: 0.08em;
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-width: 0;
         }
 
         .archive-top .award-badge {
             margin-left: auto;
-            padding: 2px 9px;
+            padding: 2px 8px;
             font-size: 10px;
+            flex-shrink: 0;
         }
 
         .archive-title {
             margin: 0 0 4px;
             font-family: var(--font-serif);
-            font-size: 15px;
+            font-size: 14.5px;
             font-weight: 500;
             line-height: 1.42;
             color: var(--ink-espresso);
@@ -766,6 +842,8 @@
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
+            overflow-wrap: break-word;
+            word-break: break-word;
         }
 
         .archive-org {
@@ -804,39 +882,60 @@
 
         /* =====================================================================
          * 7. 分頁三：關於 (Profile, Collapsible Chronicle & Connect with Thumbs)
+         *    關鍵修復：全部 Grid 改用 minmax(0, 1fr) 與 min-width: 0 防止左右撐破裁切
          * ===================================================================== */
         .about-layout {
-            padding: 28px 0 20px;
+            padding: 24px 0 20px;
+            width: 100%;
             display: grid;
-            grid-template-columns: 1fr;
-            gap: 28px;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 24px;
             align-items: start;
         }
 
         .about-col {
             display: flex;
             flex-direction: column;
-            gap: 28px;
+            gap: 24px;
+            min-width: 0;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .about-col > * {
+            min-width: 0;
+            width: 100%;
+            max-width: 100%;
         }
 
         .profile-card {
+            width: 100%;
+            max-width: 100%;
             background: var(--surface);
-            border-radius: 26px;
-            padding: 24px;
+            border-radius: 24px;
+            padding: 20px;
             border: 1px solid var(--hairline);
             box-shadow: 0 12px 30px -16px rgba(43, 33, 27, 0.12);
+            overflow-wrap: break-word;
+            word-break: break-word;
         }
 
         .profile-head {
             display: flex;
             align-items: center;
-            gap: 16px;
-            margin-bottom: 18px;
+            gap: 14px;
+            margin-bottom: 16px;
+            min-width: 0;
+        }
+
+        .profile-head-info {
+            min-width: 0;
+            flex: 1;
         }
 
         .avatar-circle {
-            width: 66px;
-            height: 66px;
+            width: 62px;
+            height: 62px;
             border-radius: 50%;
             background: var(--latte);
             border: 1px solid var(--hairline-strong);
@@ -861,9 +960,10 @@
         .profile-name {
             margin: 2px 0 4px;
             font-family: var(--font-serif);
-            font-size: 20px;
+            font-size: 19px;
             font-weight: 600;
             color: var(--ink-espresso);
+            overflow-wrap: break-word;
         }
 
         .profile-role {
@@ -872,6 +972,7 @@
             font-weight: 300;
             color: var(--bronze);
             line-height: 1.45;
+            overflow-wrap: break-word;
         }
 
         .tag-wrap {
@@ -882,13 +983,14 @@
         }
 
         .skill-tag {
-            padding: 4px 11px;
+            padding: 4px 10px;
             border-radius: 999px;
             background: var(--paper);
             border: 1px solid var(--hairline);
             font-size: 11px;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.05em;
             color: var(--ink-walnut);
+            max-width: 100%;
         }
 
         .profile-bio {
@@ -899,22 +1001,23 @@
             letter-spacing: 0.02em;
             color: var(--ink-walnut);
             white-space: pre-line;
+            overflow-wrap: break-word;
         }
 
         .quote-box {
             position: relative;
             background: var(--paper);
             border-radius: 18px;
-            padding: 16px 18px 16px 32px;
+            padding: 15px 16px 15px 30px;
             border: 1px solid var(--hairline);
         }
 
         .quote-mark {
             position: absolute;
             top: 8px;
-            left: 12px;
+            left: 11px;
             font-family: var(--font-display);
-            font-size: 36px;
+            font-size: 34px;
             line-height: 1;
             color: rgba(176, 137, 104, 0.36);
             user-select: none;
@@ -927,14 +1030,18 @@
             line-height: 1.85;
             color: var(--ink-espresso);
             white-space: pre-line;
+            overflow-wrap: break-word;
         }
 
         /* =====================================================================
-         * 可自由收合「獲獎編年史」（預設收合）
+         * 可自由收合「獲獎編年史」（預設收合，鎖定 minmax(0, 1fr) 防止撐寬）
          * ===================================================================== */
         .chronicle-panel {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
             background: var(--surface);
-            border-radius: 26px;
+            border-radius: 24px;
             border: 1px solid var(--hairline);
             box-shadow: 0 12px 30px -16px rgba(43, 33, 27, 0.1);
             overflow: hidden;
@@ -942,11 +1049,11 @@
 
         .chronicle-toggle {
             width: 100%;
-            padding: 20px 22px;
+            padding: 18px 18px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 14px;
+            gap: 12px;
             text-align: left;
             transition: background 0.2s ease;
         }
@@ -957,12 +1064,13 @@
 
         .chronicle-toggle-left {
             min-width: 0;
+            flex: 1;
         }
 
         .chronicle-title-row {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
         }
 
@@ -980,8 +1088,8 @@
             flex-shrink: 0;
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            padding: 6px 12px;
+            gap: 6px;
+            padding: 6px 11px;
             border-radius: 999px;
             background: var(--paper);
             border: 1px solid var(--hairline);
@@ -1000,9 +1108,10 @@
             transform: rotate(180deg);
         }
 
-        /* 使用 CSS Grid 實現平滑收合動畫 */
+        /* 關鍵修復：必須明確指定 grid-template-columns: minmax(0, 1fr)，避免內容寬度撐開卡片 */
         .chronicle-collapse {
             display: grid;
+            grid-template-columns: minmax(0, 1fr);
             grid-template-rows: 0fr;
             transition: grid-template-rows 0.38s var(--ease-out);
         }
@@ -1013,24 +1122,32 @@
 
         .chronicle-collapse-inner {
             overflow: hidden;
+            min-width: 0;
+            width: 100%;
         }
 
         .chronicle-body {
-            padding: 4px 22px 24px;
+            padding: 4px 16px 20px;
             border-top: 1px solid var(--hairline);
+            min-width: 0;
+            width: 100%;
         }
 
         .timeline-list {
             display: flex;
             flex-direction: column;
-            gap: 20px;
-            padding-top: 18px;
+            gap: 18px;
+            padding-top: 16px;
+            min-width: 0;
+            width: 100%;
         }
 
         .timeline-year-group {
             position: relative;
-            padding-left: 20px;
+            padding-left: 16px;
             border-left: 1px solid var(--hairline-strong);
+            min-width: 0;
+            width: 100%;
         }
 
         .timeline-dot {
@@ -1056,7 +1173,7 @@
 
         .timeline-year {
             font-family: var(--font-display);
-            font-size: 22px;
+            font-size: 21px;
             font-weight: 500;
             line-height: 1;
             color: var(--ink-espresso);
@@ -1076,6 +1193,7 @@
             width: 14px;
             height: 14px;
             color: var(--bronze);
+            flex-shrink: 0;
             transition: transform 0.28s var(--ease-out);
         }
 
@@ -1085,6 +1203,7 @@
 
         .timeline-year-collapse {
             display: grid;
+            grid-template-columns: minmax(0, 1fr);
             grid-template-rows: 1fr;
             transition: grid-template-rows 0.3s var(--ease-out);
         }
@@ -1095,6 +1214,8 @@
 
         .timeline-year-inner {
             overflow: hidden;
+            min-width: 0;
+            width: 100%;
         }
 
         .timeline-items {
@@ -1102,12 +1223,17 @@
             flex-direction: column;
             gap: 10px;
             padding-bottom: 4px;
+            min-width: 0;
+            width: 100%;
         }
 
         .timeline-card {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
             background: var(--paper);
-            border-radius: 15px;
-            padding: 13px 15px;
+            border-radius: 14px;
+            padding: 12px 14px;
             border: 1px solid var(--hairline);
             cursor: pointer;
             transition: background 0.2s ease, transform 0.16s ease, border-color 0.2s ease;
@@ -1128,9 +1254,12 @@
             justify-content: space-between;
             gap: 8px;
             margin-bottom: 5px;
+            min-width: 0;
         }
 
         .timeline-meta {
+            min-width: 0;
+            flex: 1;
             font-size: 11px;
             font-weight: 300;
             color: var(--ink-roast);
@@ -1141,28 +1270,35 @@
 
         .timeline-title {
             font-family: var(--font-serif);
-            font-size: 14px;
+            font-size: 13.5px;
             font-weight: 500;
             line-height: 1.45;
             color: var(--ink-espresso);
+            overflow-wrap: break-word;
+            word-break: break-word;
         }
 
         /* =====================================================================
-         * 聯絡與社群卡片（支援自訂縮圖 + 預設藝廊圖示）
+         * 聯絡與社群卡片（支援自訂縮圖 + 預設藝廊圖示，嚴防長連結撐破）
          * ===================================================================== */
         .connect-list {
             display: flex;
             flex-direction: column;
             gap: 11px;
+            width: 100%;
+            min-width: 0;
         }
 
         .connect-card {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 14px;
-            padding: 12px 16px 12px 12px;
-            border-radius: 20px;
+            gap: 12px;
+            padding: 11px 14px 11px 11px;
+            border-radius: 18px;
             background: var(--surface);
             border: 1px solid var(--hairline);
             box-shadow: 0 8px 22px -16px rgba(43, 33, 27, 0.14);
@@ -1178,15 +1314,16 @@
         .connect-left {
             display: flex;
             align-items: center;
-            gap: 13px;
+            gap: 12px;
             min-width: 0;
             flex: 1;
+            overflow: hidden;
         }
 
         .connect-thumb {
-            width: 46px;
-            height: 46px;
-            border-radius: 14px;
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
             overflow: hidden;
             flex-shrink: 0;
             background: var(--latte);
@@ -1216,6 +1353,7 @@
         .connect-text {
             min-width: 0;
             flex: 1;
+            overflow: hidden;
         }
 
         .connect-label {
@@ -1230,7 +1368,7 @@
         .connect-sub {
             font-family: var(--font-display);
             font-size: 12px;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.05em;
             color: var(--ink-roast);
             margin-top: 2px;
             white-space: nowrap;
@@ -1243,8 +1381,8 @@
          * ===================================================================== */
         .nav-shell {
             position: fixed;
-            left: 18px;
-            right: 18px;
+            left: 16px;
+            right: 16px;
             bottom: max(16px, env(safe-area-inset-bottom, 16px));
             max-width: 420px;
             margin: 0 auto;
@@ -1329,9 +1467,10 @@
 
         .drawer-panel {
             width: 100%;
+            max-width: 100%;
             background: var(--paper);
             border-top: 1px solid var(--hairline);
-            border-radius: 30px 30px 0 0;
+            border-radius: 28px 28px 0 0;
             max-height: 88dvh;
             display: flex;
             flex-direction: column;
@@ -1347,7 +1486,7 @@
 
         .drawer-head {
             flex-shrink: 0;
-            padding: 15px 24px 12px;
+            padding: 15px 20px 12px;
             border-bottom: 1px solid var(--hairline);
             display: flex;
             align-items: center;
@@ -1379,10 +1518,12 @@
 
         .drawer-body {
             overflow-y: auto;
-            padding: 20px 24px 32px;
+            padding: 18px 20px 30px;
             display: flex;
             flex-direction: column;
             gap: 18px;
+            overflow-wrap: break-word;
+            word-break: break-word;
         }
 
         .drawer-cover {
@@ -1397,6 +1538,7 @@
             align-items: center;
             gap: 8px;
             margin-bottom: 8px;
+            flex-wrap: wrap;
         }
 
         .drawer-year {
@@ -1409,7 +1551,7 @@
         .drawer-work-title {
             margin: 0 0 6px;
             font-family: var(--font-serif);
-            font-size: 20px;
+            font-size: 19px;
             font-weight: 600;
             line-height: 1.42;
             color: var(--ink-espresso);
@@ -1470,6 +1612,11 @@
 
             .header-inner {
                 height: 76px;
+                gap: 16px;
+            }
+
+            .brand-btn {
+                flex: 0 1 auto;
             }
 
             .brand-title {
@@ -1554,7 +1701,14 @@
             }
 
             .filter-row {
+                width: auto;
                 flex-shrink: 0;
+                gap: 10px;
+            }
+
+            .cat-pill {
+                padding: 6px 15px;
+                font-size: 12px;
             }
 
             .archive-list {
@@ -1564,6 +1718,7 @@
 
             .archive-item {
                 padding: 16px;
+                gap: 14px;
                 border-radius: 20px;
                 background: var(--surface);
                 border: 1px solid var(--hairline);
@@ -1594,6 +1749,14 @@
 
             .profile-card {
                 padding: 30px;
+            }
+
+            .chronicle-toggle {
+                padding: 20px 22px;
+            }
+
+            .chronicle-body {
+                padding: 4px 22px 24px;
             }
 
             /* 電腦版詳情彈窗改為置中對話框 */
@@ -1743,7 +1906,7 @@
             <section id="view-works" class="view-section">
                 <div class="container page-pad">
                     <div class="section-en">COMPLETE ARCHIVE</div>
-                    <h2 class="section-zh" style="margin-bottom: 20px;">得獎作品典藏</h2>
+                    <h2 class="section-zh" style="margin-bottom: 18px;">得獎作品典藏</h2>
 
                     <div class="archive-toolbar">
                         <div class="search-wrap">
@@ -1782,7 +1945,7 @@
                         <div class="profile-card">
                             <div class="profile-head">
                                 <div class="avatar-circle" id="about-avatar">H</div>
-                                <div style="min-width: 0;">
+                                <div class="profile-head-info">
                                     <div class="section-en" style="margin-bottom: 2px;">CREATOR PROFILE</div>
                                     <h2 class="profile-name" id="about-author-name">Hower</h2>
                                     <p class="profile-role" id="about-author-role">跨領域創作者 · 文學／設計／影音／攝影</p>
@@ -1928,7 +2091,7 @@
 
         const FETCH_TIMEOUT_MS = 8000;
 
-        /* 中文與英文設定鍵名對照（新增 5 組聯絡與社群縮圖欄位） */
+        /* 中文與英文設定鍵名對照（含 5 組聯絡與社群縮圖欄位） */
         const SETTINGS_KEY_MAP = {
             '網站名稱': 'site_title', 'site_title': 'site_title',
             '網站副標題': 'site_subtitle', 'site_subtitle': 'site_subtitle',
