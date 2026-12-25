@@ -1595,7 +1595,7 @@
                         本網站已綁定您的 Google 試算表。將試算表右上角「共用」設為「知道連結的任何人 → 檢視者」後，修改試算表即可自動同步。
                     </div>
 
-                    <a id="open-sheet-link" href="https://docs.google.com/spreadsheets/d/1I-C5OWtjn8_0gGF19G8NJshZ7I4daUa40xAzA0kwDn4/edit" target="_blank" rel="noopener noreferrer" class="btn-outline">
+                    <a id="open-sheet-link" href="https://docs.google.com/spreadsheets/d/1OA_vtmpAh3jzmnPLEvnfwvdmcK-9WGgXSGR6aUxBjb8/edit" target="_blank" rel="noopener noreferrer" class="btn-outline">
                         <span>開啟我的 Google 試算表</span>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                             <path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1650,15 +1650,15 @@
         'use strict';
 
         /* =====================================================================
-         * 1. Google 試算表設定（已預先填入您的試算表編號）
+         * 1. Google 試算表設定（已綁定您目前編輯中的專屬試算表）
          * ===================================================================== */
         const SHEET_CONFIG = {
-            sheetId: '1I-C5OWtjn8_0gGF19G8NJshZ7I4daUa40xAzA0kwDn4',
+            sheetId: '1OA_vtmpAh3jzmnPLEvnfwvdmcK-9WGgXSGR6aUxBjb8',
             settingsTab: '網站設定',
             awardsTab: '得獎作品'
         };
 
-        const STORAGE_KEY = 'howerhunt_sheet_override_v3';
+        const STORAGE_KEY = 'howerhunt_sheet_override_v4';
         const FETCH_TIMEOUT_MS = 8000;
 
         /* 中文與英文設定鍵名對照 */
@@ -1792,7 +1792,7 @@
             sortDesc: true,
             settings: { ...DEFAULT_SETTINGS },
             awards: [...DEFAULT_AWARDS],
-            syncMessage: '本網站已預先綁定您的 Google 試算表。將試算表右上角「共用」設為「知道連結的任何人 → 檢視者」即可啟用即時同步。'
+            syncMessage: '本網站已綁定您的 Google 試算表。將試算表右上角「共用」設為「知道連結的任何人 → 檢視者」即可啟用即時同步。'
         };
 
         /* =====================================================================
