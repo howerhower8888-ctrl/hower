@@ -2,8 +2,8 @@
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="description" content="HowerHunt 獎金獵人得獎作品集 — 收錄 2022 至 2026 年跨領域文學、設計、影音與攝影獲獎典藏。">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="HowerHunt 獎金獵人得獎作品集 — 收錄跨領域文學、設計、影音與攝影獲獎典藏。">
     <meta name="theme-color" content="#FAF6F1">
     <title>HowerHunt | 獎金獵人得獎作品集</title>
 
@@ -17,9 +17,8 @@
          * 1. 淺咖啡藝廊設計系統變數 (Editorial Coffee Gallery Design Tokens)
          * ===================================================================== */
         :root {
-            --bg-canvas-1: #E9E1D8;
-            --bg-canvas-2: #D9CEC2;
             --paper: #FAF6F1;
+            --paper-soft: #F6F0E8;
             --latte: #F2EAE1;
             --latte-deep: #E8DCD0;
             --surface: #FFFFFF;
@@ -36,43 +35,39 @@
             --hairline: rgba(127, 85, 57, 0.13);
             --hairline-strong: rgba(127, 85, 57, 0.24);
 
-            --status-ok: #3B7A57;
-            --status-warn: #B87333;
-            --status-err: #8F3D30;
-
             --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
             --font-display: "Cormorant Garamond", "Noto Serif TC", Georgia, serif;
             --font-sans: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
 
+            --container-max: 1080px;
             --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         /* =====================================================================
-         * 2. 全域重設與 9:16 手機畫框容器
+         * 2. 全域重設與響應式基底（手機與電腦原生捲動體驗）
          * ===================================================================== */
         *, *::before, *::after {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
         }
 
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            font-family: var(--font-sans);
-            color: var(--ink-espresso);
-            background: radial-gradient(circle at 20% 15%, var(--bg-canvas-1) 0%, var(--bg-canvas-2) 100%);
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            overscroll-behavior: none;
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            margin: 0;
+            padding: 0;
             min-height: 100dvh;
+            font-family: var(--font-sans);
+            color: var(--ink-espresso);
+            background-color: var(--paper);
+            background-image:
+                radial-gradient(circle at 12% 0%, rgba(232, 220, 208, 0.55) 0%, transparent 45%),
+                radial-gradient(circle at 88% 12%, rgba(242, 234, 225, 0.65) 0%, transparent 42%);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
         }
 
         ::selection {
@@ -97,69 +92,62 @@
             text-decoration: none;
         }
 
-        /* 9:16 手機直式外框：手機滿版、桌機置中呈現精緻藝廊畫框 */
-        .phone-frame {
-            width: 100vw;
-            height: 100dvh;
-            background-color: var(--paper);
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        @media (min-width: 481px) {
-            .phone-frame {
-                height: min(92vh, 848px);
-                width: min(414px, calc(min(92vh, 848px) * 9 / 16));
-                min-width: 360px;
-                border-radius: 38px;
-                border: 1px solid rgba(127, 85, 57, 0.18);
-                box-shadow:
-                    0 34px 76px -18px rgba(43, 33, 27, 0.26),
-                    0 12px 28px -8px rgba(43, 33, 27, 0.12),
-                    0 0 0 7px rgba(255, 255, 255, 0.62);
-            }
-        }
-
-        /* 極細微紙質紋理 */
+        /* 極細微美術館紙質紋理 */
         .paper-grain {
-            position: absolute;
+            position: fixed;
             inset: 0;
             pointer-events: none;
-            z-index: 4;
-            opacity: 0.028;
+            z-index: 1;
+            opacity: 0.025;
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
         }
 
+        .app-shell {
+            position: relative;
+            z-index: 2;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            width: 100%;
+            max-width: var(--container-max);
+            margin: 0 auto;
+            padding-left: 22px;
+            padding-right: 22px;
+        }
+
         /* =====================================================================
-         * 3. 頂部毛玻璃標題列
+         * 3. 頂部毛玻璃導覽列（手機簡潔列／電腦完整導覽列 + 右上角專屬 Logo）
          * ===================================================================== */
         .app-header {
-            flex-shrink: 0;
-            height: 62px;
-            padding: 0 20px;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(250, 246, 241, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--hairline);
+        }
+
+        .header-inner {
+            height: 66px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            background: rgba(250, 246, 241, 0.84);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-bottom: 1px solid var(--hairline);
-            position: relative;
-            z-index: 20;
+            gap: 16px;
         }
 
         .brand-btn {
             text-align: left;
             min-width: 0;
-            flex: 1;
+            flex-shrink: 1;
         }
 
         .brand-title {
             font-family: var(--font-serif);
-            font-size: 16px;
+            font-size: 17px;
             font-weight: 600;
             letter-spacing: 0.06em;
             color: var(--ink-espresso);
@@ -172,7 +160,7 @@
         .brand-subtitle {
             font-family: var(--font-display);
             font-size: 10.5px;
-            letter-spacing: 0.2em;
+            letter-spacing: 0.22em;
             text-transform: uppercase;
             color: var(--ink-roast);
             margin-top: 2px;
@@ -181,70 +169,63 @@
             text-overflow: ellipsis;
         }
 
-        .sync-pill {
-            flex-shrink: 0;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 11px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.8);
-            border: 1px solid var(--hairline);
-            font-size: 10.5px;
-            letter-spacing: 0.06em;
-            color: var(--ink-walnut);
-            transition: background 0.2s ease, transform 0.15s ease;
-        }
-
-        .sync-pill:hover {
-            background: #FFFFFF;
-        }
-
-        .sync-pill:active {
-            transform: scale(0.96);
-        }
-
-        .sync-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--bronze);
-        }
-
-        .sync-dot.is-synced { background: var(--status-ok); }
-        .sync-dot.is-warn { background: var(--status-warn); }
-
-        .sync-spinner {
-            width: 12px;
-            height: 12px;
-            color: var(--coffee);
-            animation: spin 0.9s linear infinite;
+        /* 電腦版頂部水平導覽（手機隱藏，768px 以上顯示） */
+        .desktop-nav {
             display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 5px;
+            border-radius: 999px;
+            background: rgba(242, 234, 225, 0.65);
+            border: 1px solid var(--hairline);
         }
 
-        .sync-pill.is-loading .sync-dot { display: none; }
-        .sync-pill.is-loading .sync-spinner { display: block; }
+        .desktop-nav-btn {
+            padding: 7px 20px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            letter-spacing: 0.14em;
+            color: var(--ink-walnut);
+            transition: all 0.22s var(--ease-out);
+        }
 
-        @keyframes spin {
-            to { transform: rotate(360deg); }
+        .desktop-nav-btn:hover {
+            color: var(--coffee);
+        }
+
+        .desktop-nav-btn.is-active {
+            background: var(--surface);
+            color: var(--coffee);
+            font-weight: 500;
+            box-shadow: 0 4px 12px -4px rgba(43, 33, 27, 0.12);
+        }
+
+        /* 右上角專屬 HowerHunt 月桂勳章 Logo */
+        .logo-badge {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(242, 234, 225, 0.72);
+            border: 1px solid rgba(176, 137, 104, 0.34);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px -6px rgba(127, 85, 57, 0.2);
+            transition: transform 0.35s var(--ease-out), border-color 0.25s ease;
+        }
+
+        .logo-badge:hover {
+            transform: rotate(10deg) scale(1.06);
+            border-color: var(--coffee);
         }
 
         /* =====================================================================
-         * 4. 中間獨立捲動主內容區
+         * 4. 主內容區與分頁切換動畫
          * ===================================================================== */
         .app-main {
             flex: 1;
-            overflow-y: auto;
-            overflow-x: hidden;
-            position: relative;
-            z-index: 10;
             padding-bottom: 108px;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-        }
-
-        .app-main::-webkit-scrollbar {
-            display: none;
         }
 
         .view-section {
@@ -253,26 +234,30 @@
 
         .view-section.is-active {
             display: block;
-            animation: fadeSlideUp 0.4s var(--ease-out) forwards;
+            animation: fadeSlideUp 0.42s var(--ease-out) forwards;
         }
 
         @keyframes fadeSlideUp {
-            from { opacity: 0; transform: translateY(8px); }
+            from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
         /* =====================================================================
          * 5. 分頁一：主頁 (Overview)
          * ===================================================================== */
-        .hero-block {
-            padding: 30px 24px 26px;
+        .hero-wrap {
+            padding: 34px 0 28px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 26px;
+            align-items: end;
         }
 
         .eyebrow-row {
             display: flex;
             align-items: center;
             gap: 12px;
-            margin-bottom: 15px;
+            margin-bottom: 16px;
         }
 
         .eyebrow-line {
@@ -291,9 +276,9 @@
         }
 
         .hero-headline {
-            margin: 0 0 14px;
+            margin: 0 0 16px;
             font-family: var(--font-serif);
-            font-size: 25px;
+            font-size: 26px;
             font-weight: 600;
             line-height: 1.44;
             letter-spacing: 0.03em;
@@ -303,27 +288,29 @@
 
         .hero-desc {
             margin: 0;
-            font-size: 13px;
+            font-size: 13.5px;
             font-weight: 300;
-            line-height: 1.88;
+            line-height: 1.9;
             letter-spacing: 0.02em;
             color: var(--ink-walnut);
             white-space: pre-line;
+            max-width: 600px;
         }
 
-        /* 建築三欄統計列 */
+        /* 雙欄建築統計列（已取消年份跨度，聚焦總獲獎數與涵蓋領域） */
         .stats-bar {
-            margin: 0 24px;
-            padding: 16px 0;
+            padding: 18px 0;
             border-top: 1px solid var(--hairline);
             border-bottom: 1px solid var(--hairline);
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(2, 1fr);
             text-align: center;
+            background: rgba(255, 255, 255, 0.35);
+            border-radius: 18px;
         }
 
         .stat-cell {
-            padding: 0 4px;
+            padding: 4px 12px;
         }
 
         .stat-cell + .stat-cell {
@@ -332,11 +319,11 @@
 
         .stat-num {
             font-family: var(--font-display);
-            font-size: 28px;
+            font-size: 32px;
             font-weight: 500;
             line-height: 1;
             color: var(--ink-espresso);
-            margin-bottom: 6px;
+            margin-bottom: 7px;
         }
 
         .stat-num.accent {
@@ -344,21 +331,22 @@
         }
 
         .stat-label {
-            font-size: 10.5px;
-            letter-spacing: 0.12em;
+            font-size: 11px;
+            letter-spacing: 0.14em;
             color: var(--ink-roast);
         }
 
         /* 區塊標題 */
         .section-block {
-            padding: 30px 24px 10px;
+            padding: 26px 0 12px;
         }
 
         .section-head {
             display: flex;
             align-items: flex-end;
             justify-content: space-between;
-            margin-bottom: 18px;
+            gap: 12px;
+            margin-bottom: 20px;
         }
 
         .section-en {
@@ -373,7 +361,7 @@
         .section-zh {
             margin: 0;
             font-family: var(--font-serif);
-            font-size: 18px;
+            font-size: 19px;
             font-weight: 600;
             letter-spacing: 0.04em;
             color: var(--ink-espresso);
@@ -382,15 +370,16 @@
         .section-meta {
             font-family: var(--font-display);
             font-style: italic;
-            font-size: 13px;
+            font-size: 13.5px;
             color: var(--bronze);
+            white-space: nowrap;
         }
 
-        /* 精選作品雜誌卡片 */
+        /* 精選作品雜誌卡片網格 */
         .curated-list {
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 22px;
         }
 
         .curated-card {
@@ -398,13 +387,21 @@
             border-radius: 24px;
             overflow: hidden;
             border: 1px solid var(--hairline);
-            box-shadow: 0 12px 30px -16px rgba(43, 33, 27, 0.16);
+            box-shadow: 0 12px 30px -16px rgba(43, 33, 27, 0.15);
             cursor: pointer;
-            transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out), border-color 0.25s ease;
+        }
+
+        .curated-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--hairline-strong);
+            box-shadow: 0 20px 38px -18px rgba(43, 33, 27, 0.2);
         }
 
         .curated-card:active {
-            transform: scale(0.985);
+            transform: scale(0.988);
         }
 
         .cover-box {
@@ -426,11 +423,14 @@
 
         .curated-card:hover .cover-box img,
         .curated-card:hover .cover-box svg {
-            transform: scale(1.03);
+            transform: scale(1.035);
         }
 
         .card-body {
             padding: 18px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
         }
 
         .card-meta-row {
@@ -460,6 +460,7 @@
             height: 3px;
             border-radius: 50%;
             background: var(--bronze-soft);
+            flex-shrink: 0;
         }
 
         .card-cat {
@@ -481,11 +482,11 @@
         }
 
         .card-title {
-            margin: 0 0 8px;
+            margin: 0 0 10px;
             font-family: var(--font-serif);
             font-size: 16px;
             font-weight: 600;
-            line-height: 1.45;
+            line-height: 1.48;
             color: var(--ink-espresso);
             transition: color 0.2s ease;
         }
@@ -495,6 +496,7 @@
         }
 
         .card-foot {
+            margin-top: auto;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -502,6 +504,7 @@
             font-size: 11.5px;
             font-weight: 300;
             color: var(--ink-roast);
+            padding-top: 4px;
         }
 
         .card-org {
@@ -516,10 +519,16 @@
             flex-shrink: 0;
         }
 
+        .cta-wrap {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+        }
+
         .primary-cta {
-            margin-top: 28px;
             width: 100%;
-            padding: 14px 20px;
+            max-width: 360px;
+            padding: 14px 22px;
             border-radius: 18px;
             background: var(--coffee);
             color: #FFFFFF;
@@ -528,11 +537,12 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            transition: background 0.2s ease, transform 0.15s ease;
+            transition: background 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
         }
 
         .primary-cta:hover {
             background: var(--coffee-dark);
+            box-shadow: 0 12px 24px -10px rgba(99, 64, 41, 0.35);
         }
 
         .primary-cta:active {
@@ -540,12 +550,12 @@
         }
 
         .app-footer {
-            padding: 28px 24px 10px;
+            padding: 36px 0 16px;
             text-align: center;
         }
 
         .footer-rule {
-            width: 32px;
+            width: 36px;
             height: 1px;
             background: var(--bronze-soft);
             margin: 0 auto 14px;
@@ -553,7 +563,7 @@
 
         .footer-text {
             margin: 0;
-            font-size: 10.5px;
+            font-size: 11px;
             font-weight: 300;
             letter-spacing: 0.08em;
             color: var(--ink-roast);
@@ -563,12 +573,19 @@
          * 6. 分頁二：典藏 (Archive / Works)
          * ===================================================================== */
         .page-pad {
-            padding: 24px 24px 12px;
+            padding: 28px 0 16px;
+        }
+
+        .archive-toolbar {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 18px;
         }
 
         .search-wrap {
             position: relative;
-            margin-bottom: 16px;
+            width: 100%;
         }
 
         .search-icon {
@@ -584,11 +601,11 @@
 
         .search-input {
             width: 100%;
-            padding: 9px 6px 9px 24px;
+            padding: 10px 6px 10px 24px;
             border: none;
             border-bottom: 1px solid var(--hairline-strong);
             background: transparent;
-            font-size: 13px;
+            font-size: 13.5px;
             font-weight: 300;
             color: var(--ink-espresso);
             outline: none;
@@ -607,16 +624,15 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
-            margin-bottom: 12px;
+            gap: 10px;
         }
 
         .category-pills {
             display: flex;
             align-items: center;
-            gap: 7px;
+            gap: 8px;
             overflow-x: auto;
-            padding: 2px 0 6px;
+            padding: 2px 0 4px;
             scrollbar-width: none;
             flex: 1;
         }
@@ -627,14 +643,19 @@
 
         .cat-pill {
             flex-shrink: 0;
-            padding: 6px 14px;
+            padding: 6px 15px;
             border-radius: 999px;
             border: 1px solid var(--hairline-strong);
-            background: rgba(255, 255, 255, 0.78);
+            background: rgba(255, 255, 255, 0.82);
             color: var(--ink-walnut);
-            font-size: 11.5px;
+            font-size: 12px;
             letter-spacing: 0.08em;
             transition: all 0.2s ease;
+        }
+
+        .cat-pill:hover {
+            border-color: var(--coffee);
+            color: var(--coffee);
         }
 
         .cat-pill.is-active {
@@ -645,23 +666,27 @@
 
         .sort-btn {
             flex-shrink: 0;
-            padding: 6px 10px;
-            border-radius: 10px;
-            font-size: 11px;
-            color: var(--ink-roast);
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--hairline);
+            background: rgba(255, 255, 255, 0.65);
+            font-size: 11.5px;
+            color: var(--ink-walnut);
             display: inline-flex;
             align-items: center;
-            gap: 4px;
-            margin-bottom: 4px;
+            gap: 5px;
+            transition: all 0.2s ease;
         }
 
         .sort-btn:hover {
+            border-color: var(--coffee);
             color: var(--coffee);
         }
 
         .archive-list {
-            display: flex;
-            flex-direction: column;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0;
         }
 
         .archive-item {
@@ -671,7 +696,7 @@
             padding: 16px 0;
             border-bottom: 1px solid var(--hairline);
             cursor: pointer;
-            transition: opacity 0.2s ease;
+            transition: background 0.22s ease, transform 0.22s var(--ease-out), border-color 0.22s ease;
         }
 
         .archive-item:last-child {
@@ -679,12 +704,12 @@
         }
 
         .archive-item:active {
-            opacity: 0.75;
+            opacity: 0.78;
         }
 
         .archive-thumb {
-            width: 84px;
-            height: 64px;
+            width: 88px;
+            height: 66px;
             border-radius: 12px;
             overflow: hidden;
             flex-shrink: 0;
@@ -709,33 +734,33 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            margin-bottom: 4px;
+            margin-bottom: 5px;
         }
 
         .archive-date {
             font-family: var(--font-display);
-            font-size: 12.5px;
+            font-size: 13px;
             color: var(--bronze);
         }
 
         .archive-cat {
-            font-size: 10.5px;
+            font-size: 11px;
             color: var(--ink-roast);
             letter-spacing: 0.08em;
         }
 
         .archive-top .award-badge {
             margin-left: auto;
-            padding: 2px 8px;
+            padding: 2px 9px;
             font-size: 10px;
         }
 
         .archive-title {
-            margin: 0 0 3px;
+            margin: 0 0 4px;
             font-family: var(--font-serif);
-            font-size: 14.5px;
+            font-size: 15px;
             font-weight: 500;
-            line-height: 1.4;
+            line-height: 1.42;
             color: var(--ink-espresso);
             display: -webkit-box;
             -webkit-line-clamp: 2;
@@ -745,7 +770,7 @@
 
         .archive-org {
             margin: 0;
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 300;
             color: var(--ink-roast);
             white-space: nowrap;
@@ -756,7 +781,7 @@
         .empty-state {
             display: none;
             text-align: center;
-            padding: 56px 12px;
+            padding: 64px 12px;
         }
 
         .empty-state.is-visible {
@@ -765,52 +790,59 @@
 
         .empty-text {
             font-family: var(--font-serif);
-            font-size: 14px;
+            font-size: 15px;
             color: var(--ink-walnut);
             margin: 0 0 10px;
         }
 
         .link-reset {
-            font-size: 12px;
+            font-size: 12.5px;
             color: var(--coffee);
             text-decoration: underline;
             text-underline-offset: 4px;
         }
 
         /* =====================================================================
-         * 7. 分頁三：關於 (Chronicle & Bio)
+         * 7. 分頁三：關於 (Profile, Collapsible Chronicle & Connect with Thumbs)
          * ===================================================================== */
-        .about-stack {
-            padding: 24px 24px 16px;
+        .about-layout {
+            padding: 28px 0 20px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .about-col {
             display: flex;
             flex-direction: column;
-            gap: 30px;
+            gap: 28px;
         }
 
         .profile-card {
             background: var(--surface);
             border-radius: 26px;
-            padding: 22px;
+            padding: 24px;
             border: 1px solid var(--hairline);
-            box-shadow: 0 10px 28px -14px rgba(43, 33, 27, 0.1);
+            box-shadow: 0 12px 30px -16px rgba(43, 33, 27, 0.12);
         }
 
         .profile-head {
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 16px;
             margin-bottom: 18px;
         }
 
         .avatar-circle {
-            width: 62px;
-            height: 62px;
+            width: 66px;
+            height: 66px;
             border-radius: 50%;
             background: var(--latte);
-            border: 1px solid var(--hairline);
+            border: 1px solid var(--hairline-strong);
             color: var(--coffee);
             font-family: var(--font-serif);
-            font-size: 21px;
+            font-size: 22px;
             font-weight: 600;
             display: flex;
             align-items: center;
@@ -827,43 +859,43 @@
         }
 
         .profile-name {
-            margin: 2px 0 3px;
+            margin: 2px 0 4px;
             font-family: var(--font-serif);
-            font-size: 19px;
+            font-size: 20px;
             font-weight: 600;
             color: var(--ink-espresso);
         }
 
         .profile-role {
             margin: 0;
-            font-size: 11.5px;
+            font-size: 12px;
             font-weight: 300;
             color: var(--bronze);
-            line-height: 1.4;
+            line-height: 1.45;
         }
 
         .tag-wrap {
             display: flex;
             flex-wrap: wrap;
-            gap: 6px;
+            gap: 7px;
             margin-bottom: 16px;
         }
 
         .skill-tag {
-            padding: 4px 10px;
+            padding: 4px 11px;
             border-radius: 999px;
             background: var(--paper);
             border: 1px solid var(--hairline);
-            font-size: 10.5px;
+            font-size: 11px;
             letter-spacing: 0.06em;
             color: var(--ink-walnut);
         }
 
         .profile-bio {
             margin: 0 0 18px;
-            font-size: 12.5px;
+            font-size: 13px;
             font-weight: 300;
-            line-height: 1.9;
+            line-height: 1.92;
             letter-spacing: 0.02em;
             color: var(--ink-walnut);
             white-space: pre-line;
@@ -873,14 +905,14 @@
             position: relative;
             background: var(--paper);
             border-radius: 18px;
-            padding: 15px 18px 15px 30px;
+            padding: 16px 18px 16px 32px;
             border: 1px solid var(--hairline);
         }
 
         .quote-mark {
             position: absolute;
             top: 8px;
-            left: 11px;
+            left: 12px;
             font-family: var(--font-display);
             font-size: 36px;
             line-height: 1;
@@ -891,17 +923,108 @@
         .quote-text {
             margin: 0;
             font-family: var(--font-serif);
-            font-size: 12.5px;
-            line-height: 1.82;
+            font-size: 13px;
+            line-height: 1.85;
             color: var(--ink-espresso);
             white-space: pre-line;
         }
 
-        /* 獲獎編年史時間軸 */
+        /* =====================================================================
+         * 可自由收合「獲獎編年史」（預設收合）
+         * ===================================================================== */
+        .chronicle-panel {
+            background: var(--surface);
+            border-radius: 26px;
+            border: 1px solid var(--hairline);
+            box-shadow: 0 12px 30px -16px rgba(43, 33, 27, 0.1);
+            overflow: hidden;
+        }
+
+        .chronicle-toggle {
+            width: 100%;
+            padding: 20px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            text-align: left;
+            transition: background 0.2s ease;
+        }
+
+        .chronicle-toggle:hover {
+            background: rgba(242, 234, 225, 0.38);
+        }
+
+        .chronicle-toggle-left {
+            min-width: 0;
+        }
+
+        .chronicle-title-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .chronicle-count-pill {
+            padding: 2px 9px;
+            border-radius: 999px;
+            background: var(--latte);
+            color: var(--coffee);
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+        }
+
+        .chronicle-toggle-right {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--paper);
+            border: 1px solid var(--hairline);
+            font-size: 11.5px;
+            color: var(--coffee);
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .chronicle-chevron {
+            width: 14px;
+            height: 14px;
+            transition: transform 0.32s var(--ease-out);
+        }
+
+        .chronicle-panel.is-open .chronicle-chevron {
+            transform: rotate(180deg);
+        }
+
+        /* 使用 CSS Grid 實現平滑收合動畫 */
+        .chronicle-collapse {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.38s var(--ease-out);
+        }
+
+        .chronicle-panel.is-open .chronicle-collapse {
+            grid-template-rows: 1fr;
+        }
+
+        .chronicle-collapse-inner {
+            overflow: hidden;
+        }
+
+        .chronicle-body {
+            padding: 4px 22px 24px;
+            border-top: 1px solid var(--hairline);
+        }
+
         .timeline-list {
             display: flex;
             flex-direction: column;
-            gap: 24px;
+            gap: 20px;
+            padding-top: 18px;
         }
 
         .timeline-year-group {
@@ -913,40 +1036,86 @@
         .timeline-dot {
             position: absolute;
             left: -5.5px;
-            top: 4px;
+            top: 6px;
             width: 10px;
             height: 10px;
             border-radius: 50%;
             background: var(--coffee);
-            box-shadow: 0 0 0 4px var(--paper);
+            box-shadow: 0 0 0 4px var(--surface);
+        }
+
+        .timeline-year-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 0 0 10px;
+            text-align: left;
         }
 
         .timeline-year {
             font-family: var(--font-display);
-            font-size: 21px;
+            font-size: 22px;
             font-weight: 500;
             line-height: 1;
             color: var(--ink-espresso);
-            margin-bottom: 12px;
+            display: inline-flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .timeline-year-count {
+            font-family: var(--font-sans);
+            font-size: 11px;
+            font-weight: 300;
+            color: var(--ink-roast);
+        }
+
+        .timeline-year-chevron {
+            width: 14px;
+            height: 14px;
+            color: var(--bronze);
+            transition: transform 0.28s var(--ease-out);
+        }
+
+        .timeline-year-group.is-year-collapsed .timeline-year-chevron {
+            transform: rotate(-90deg);
+        }
+
+        .timeline-year-collapse {
+            display: grid;
+            grid-template-rows: 1fr;
+            transition: grid-template-rows 0.3s var(--ease-out);
+        }
+
+        .timeline-year-group.is-year-collapsed .timeline-year-collapse {
+            grid-template-rows: 0fr;
+        }
+
+        .timeline-year-inner {
+            overflow: hidden;
         }
 
         .timeline-items {
             display: flex;
             flex-direction: column;
             gap: 10px;
+            padding-bottom: 4px;
         }
 
         .timeline-card {
-            background: var(--surface);
-            border-radius: 16px;
+            background: var(--paper);
+            border-radius: 15px;
             padding: 13px 15px;
             border: 1px solid var(--hairline);
             cursor: pointer;
-            transition: background 0.2s ease, transform 0.15s ease;
+            transition: background 0.2s ease, transform 0.16s ease, border-color 0.2s ease;
         }
 
         .timeline-card:hover {
-            background: rgba(242, 234, 225, 0.45);
+            background: var(--latte);
+            border-color: var(--hairline-strong);
         }
 
         .timeline-card:active {
@@ -962,7 +1131,7 @@
         }
 
         .timeline-meta {
-            font-size: 10.5px;
+            font-size: 11px;
             font-weight: 300;
             color: var(--ink-roast);
             white-space: nowrap;
@@ -972,69 +1141,125 @@
 
         .timeline-title {
             font-family: var(--font-serif);
-            font-size: 13.5px;
+            font-size: 14px;
             font-weight: 500;
             line-height: 1.45;
             color: var(--ink-espresso);
         }
 
-        /* 社群連結列表 */
+        /* =====================================================================
+         * 聯絡與社群卡片（支援自訂縮圖 + 預設藝廊圖示）
+         * ===================================================================== */
         .connect-list {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 11px;
         }
 
         .connect-card {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
-            padding: 14px 16px;
-            border-radius: 18px;
+            gap: 14px;
+            padding: 12px 16px 12px 12px;
+            border-radius: 20px;
             background: var(--surface);
             border: 1px solid var(--hairline);
-            transition: background 0.2s ease;
+            box-shadow: 0 8px 22px -16px rgba(43, 33, 27, 0.14);
+            transition: background 0.22s ease, transform 0.22s var(--ease-out), border-color 0.22s ease;
         }
 
         .connect-card:hover {
             background: rgba(242, 234, 225, 0.65);
+            border-color: var(--hairline-strong);
+            transform: translateY(-2px);
+        }
+
+        .connect-left {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .connect-thumb {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: var(--latte);
+            border: 1px solid var(--hairline);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--coffee);
+        }
+
+        .connect-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .connect-thumb-fallback {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--coffee);
+        }
+
+        .connect-text {
+            min-width: 0;
+            flex: 1;
         }
 
         .connect-label {
-            font-size: 13px;
+            font-size: 13.5px;
             font-weight: 500;
             color: var(--ink-espresso);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .connect-sub {
             font-family: var(--font-display);
-            font-size: 11.5px;
+            font-size: 12px;
             letter-spacing: 0.06em;
             color: var(--ink-roast);
             margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         /* =====================================================================
-         * 8. 底部懸浮毛玻璃導覽列
+         * 8. 手機版底部懸浮毛玻璃導覽列（768px 以上自動隱藏改用頂部導覽）
          * ===================================================================== */
         .nav-shell {
-            position: absolute;
+            position: fixed;
             left: 18px;
             right: 18px;
-            bottom: max(18px, env(safe-area-inset-bottom, 18px));
-            z-index: 25;
+            bottom: max(16px, env(safe-area-inset-bottom, 16px));
+            max-width: 420px;
+            margin: 0 auto;
+            z-index: 30;
         }
 
         .nav-bar {
             height: 58px;
             padding: 0 10px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.88);
+            background: rgba(255, 255, 255, 0.9);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(127, 85, 57, 0.15);
-            box-shadow: 0 14px 34px -10px rgba(43, 33, 27, 0.16);
+            border: 1px solid rgba(127, 85, 57, 0.16);
+            box-shadow: 0 14px 34px -10px rgba(43, 33, 27, 0.18);
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             align-items: center;
@@ -1079,18 +1304,19 @@
         }
 
         /* =====================================================================
-         * 9. 底部滑出抽屜 (Bottom Sheet Drawers)
+         * 9. 作品詳情彈窗（手機為底部抽屜／電腦為置中精裝視窗）
          * ===================================================================== */
         .drawer-backdrop {
-            position: absolute;
+            position: fixed;
             inset: 0;
-            z-index: 40;
+            z-index: 50;
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
-            background: rgba(43, 33, 27, 0.44);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
+            align-items: center;
+            background: rgba(43, 33, 27, 0.45);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.3s var(--ease-out);
@@ -1102,16 +1328,17 @@
         }
 
         .drawer-panel {
+            width: 100%;
             background: var(--paper);
             border-top: 1px solid var(--hairline);
             border-radius: 30px 30px 0 0;
-            max-height: 88%;
+            max-height: 88dvh;
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            box-shadow: 0 -18px 46px -12px rgba(43, 33, 27, 0.24);
+            box-shadow: 0 -18px 46px -12px rgba(43, 33, 27, 0.26);
             transform: translateY(100%);
-            transition: transform 0.38s var(--ease-out);
+            transition: transform 0.36s var(--ease-out), opacity 0.3s ease;
         }
 
         .drawer-backdrop.is-open .drawer-panel {
@@ -1120,19 +1347,11 @@
 
         .drawer-head {
             flex-shrink: 0;
-            padding: 14px 22px 11px;
+            padding: 15px 24px 12px;
             border-bottom: 1px solid var(--hairline);
             display: flex;
             align-items: center;
             justify-content: space-between;
-        }
-
-        .drawer-head-title {
-            font-family: var(--font-serif);
-            font-size: 14px;
-            font-weight: 600;
-            letter-spacing: 0.06em;
-            color: var(--ink-espresso);
         }
 
         .drawer-head-index {
@@ -1143,8 +1362,8 @@
         }
 
         .drawer-close {
-            width: 28px;
-            height: 28px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
             background: var(--latte);
             color: var(--ink-espresso);
@@ -1160,15 +1379,10 @@
 
         .drawer-body {
             overflow-y: auto;
-            padding: 18px 22px 32px;
+            padding: 20px 24px 32px;
             display: flex;
             flex-direction: column;
-            gap: 16px;
-            scrollbar-width: none;
-        }
-
-        .drawer-body::-webkit-scrollbar {
-            display: none;
+            gap: 18px;
         }
 
         .drawer-cover {
@@ -1197,77 +1411,38 @@
             font-family: var(--font-serif);
             font-size: 20px;
             font-weight: 600;
-            line-height: 1.4;
+            line-height: 1.42;
             color: var(--ink-espresso);
         }
 
         .drawer-work-org {
             margin: 0;
-            font-size: 12px;
+            font-size: 12.5px;
             font-weight: 300;
             color: var(--ink-walnut);
         }
 
         .drawer-statement {
             border-top: 1px solid var(--hairline);
-            padding-top: 15px;
+            padding-top: 16px;
         }
 
         .drawer-desc {
             margin: 6px 0 0;
-            font-size: 13px;
+            font-size: 13.5px;
             font-weight: 300;
-            line-height: 1.9;
+            line-height: 1.92;
             color: var(--ink-walnut);
             white-space: pre-line;
         }
 
-        /* 試算表設定表單元件 */
-        .notice-box {
-            border-radius: 16px;
-            padding: 12px 14px;
-            background: rgba(242, 234, 225, 0.8);
-            border: 1px solid var(--hairline);
-            font-size: 11.5px;
-            line-height: 1.7;
-            color: var(--ink-espresso);
-        }
-
-        .field-label {
-            display: block;
-            font-size: 11px;
-            font-weight: 500;
-            letter-spacing: 0.06em;
-            color: var(--ink-espresso);
-            margin-bottom: 5px;
-        }
-
-        .field-input {
+        .btn-solid {
             width: 100%;
-            padding: 10px 12px;
-            border-radius: 12px;
-            border: 1px solid var(--hairline-strong);
-            background: var(--surface);
-            font-size: 12px;
-            color: var(--ink-espresso);
-            outline: none;
-        }
-
-        .field-input:focus {
-            border-color: var(--coffee);
-        }
-
-        .field-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        .btn-solid, .btn-soft, .btn-outline {
-            width: 100%;
-            padding: 11px 14px;
-            border-radius: 13px;
-            font-size: 12px;
+            padding: 13px 18px;
+            border-radius: 14px;
+            background: var(--coffee);
+            color: #FFFFFF;
+            font-size: 12.5px;
             letter-spacing: 0.08em;
             display: inline-flex;
             align-items: center;
@@ -1276,189 +1451,318 @@
             transition: background 0.2s ease, transform 0.15s ease;
         }
 
-        .btn-solid {
-            background: var(--coffee);
-            color: #FFFFFF;
-        }
-
-        .btn-solid:hover { background: var(--coffee-dark); }
-
-        .btn-soft {
-            background: var(--latte);
-            color: var(--coffee);
-        }
-
-        .btn-soft:hover { background: var(--latte-deep); }
-
-        .btn-outline {
-            background: var(--surface);
-            color: var(--coffee);
-            border: 1px solid var(--hairline-strong);
-        }
-
-        .btn-outline:hover { background: var(--latte); }
-
-        .guide-box {
-            background: var(--surface);
-            border-radius: 16px;
-            padding: 14px;
-            border: 1px solid var(--hairline);
-            font-size: 11px;
-            line-height: 1.75;
-            color: var(--ink-walnut);
-        }
-
-        .guide-box strong {
-            color: var(--coffee);
-            font-weight: 500;
-        }
-
-        .guide-divider {
-            height: 1px;
-            background: var(--hairline);
-            margin: 10px 0;
+        .btn-solid:hover {
+            background: var(--coffee-dark);
         }
 
         .hidden {
             display: none !important;
         }
 
-        /* Toast 通知 */
-        .toast-layer {
-            position: absolute;
-            top: 72px;
-            left: 18px;
-            right: 18px;
-            z-index: 60;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-            pointer-events: none;
+        /* =====================================================================
+         * 10. 電腦版／平板寬螢幕響應式斷點 (Desktop & Tablet Editorial Layout)
+         * ===================================================================== */
+        @media (min-width: 768px) {
+            .container {
+                padding-left: 36px;
+                padding-right: 36px;
+            }
+
+            .header-inner {
+                height: 76px;
+            }
+
+            .brand-title {
+                font-size: 19px;
+            }
+
+            .desktop-nav {
+                display: flex;
+            }
+
+            .logo-badge {
+                width: 44px;
+                height: 44px;
+            }
+
+            /* 電腦版隱藏手機底部導覽列 */
+            .nav-shell {
+                display: none;
+            }
+
+            .app-main {
+                padding-bottom: 64px;
+            }
+
+            /* 主頁 Hero 與雙欄統計區在電腦版左右並排 */
+            .hero-wrap {
+                padding: 56px 0 42px;
+                grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.85fr);
+                gap: 44px;
+                align-items: end;
+            }
+
+            .hero-headline {
+                font-size: 36px;
+                line-height: 1.38;
+            }
+
+            .hero-desc {
+                font-size: 14.5px;
+            }
+
+            .stats-bar {
+                padding: 26px 12px;
+                background: var(--surface);
+                border: 1px solid var(--hairline);
+                border-radius: 24px;
+                box-shadow: 0 12px 30px -18px rgba(43, 33, 27, 0.14);
+            }
+
+            .stat-num {
+                font-size: 40px;
+            }
+
+            .section-block {
+                padding: 34px 0 16px;
+            }
+
+            .section-zh {
+                font-size: 22px;
+            }
+
+            .curated-list {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 26px;
+            }
+
+            /* 典藏頁電腦版工具列與雙欄卡片網格 */
+            .page-pad {
+                padding: 44px 0 24px;
+            }
+
+            .archive-toolbar {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                gap: 24px;
+                margin-bottom: 28px;
+            }
+
+            .search-wrap {
+                max-width: 340px;
+            }
+
+            .filter-row {
+                flex-shrink: 0;
+            }
+
+            .archive-list {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 18px;
+            }
+
+            .archive-item {
+                padding: 16px;
+                border-radius: 20px;
+                background: var(--surface);
+                border: 1px solid var(--hairline);
+                box-shadow: 0 10px 26px -18px rgba(43, 33, 27, 0.14);
+            }
+
+            .archive-item:last-child {
+                border-bottom: 1px solid var(--hairline);
+            }
+
+            .archive-item:hover {
+                transform: translateY(-3px);
+                border-color: var(--hairline-strong);
+                box-shadow: 0 16px 32px -18px rgba(43, 33, 27, 0.2);
+            }
+
+            .archive-thumb {
+                width: 108px;
+                height: 80px;
+            }
+
+            /* 關於頁電腦版雙欄排版 */
+            .about-layout {
+                padding: 44px 0 28px;
+                grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+                gap: 32px;
+            }
+
+            .profile-card {
+                padding: 30px;
+            }
+
+            /* 電腦版詳情彈窗改為置中對話框 */
+            .drawer-backdrop {
+                justify-content: center;
+                padding: 28px;
+            }
+
+            .drawer-panel {
+                max-width: 640px;
+                max-height: 86dvh;
+                border-radius: 28px;
+                border: 1px solid var(--hairline-strong);
+                box-shadow: 0 28px 64px -16px rgba(43, 33, 27, 0.32);
+                transform: translateY(18px) scale(0.97);
+                opacity: 0;
+            }
+
+            .drawer-backdrop.is-open .drawer-panel {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
         }
 
-        .toast-item {
-            padding: 8px 16px;
-            border-radius: 999px;
-            font-size: 11.5px;
-            letter-spacing: 0.06em;
-            color: #FFFFFF;
-            background: rgba(43, 33, 27, 0.92);
-            box-shadow: 0 10px 24px -8px rgba(43, 33, 27, 0.35);
-            opacity: 0;
-            transform: translateY(-6px);
-            transition: opacity 0.26s ease, transform 0.26s ease;
-        }
+        @media (min-width: 1024px) {
+            .curated-list {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 26px;
+            }
 
-        .toast-item.is-show {
-            opacity: 1;
-            transform: translateY(0);
+            .hero-headline {
+                font-size: 40px;
+            }
         }
-
-        .toast-item.is-success { background: rgba(127, 85, 57, 0.95); }
-        .toast-item.is-error { background: rgba(143, 61, 48, 0.95); }
     </style>
 </head>
 <body>
+    <div class="paper-grain" aria-hidden="true"></div>
 
-    <!-- ==================== 9:16 藝廊手機容器 ==================== -->
-    <div class="phone-frame" id="app-shell">
-        <div class="paper-grain" aria-hidden="true"></div>
+    <!-- ==================== 響應式藝廊網站主容器 ==================== -->
+    <div class="app-shell" id="app-shell">
 
-        <!-- 1. 頂部固定標題列 -->
+        <!-- 1. 頂部固定導覽列（品牌名稱 + 電腦版導覽 + 右上角專屬勳章 Logo） -->
         <header class="app-header">
-            <button type="button" class="brand-btn" data-nav="home" aria-label="返回主頁">
-                <div class="brand-title" id="header-site-title">HowerHunt</div>
-                <div class="brand-subtitle" id="header-site-subtitle">AWARD ARCHIVE</div>
-            </button>
+            <div class="container header-inner">
+                <button type="button" class="brand-btn" data-nav="home" aria-label="返回主頁">
+                    <div class="brand-title" id="header-site-title">HowerHunt</div>
+                    <div class="brand-subtitle" id="header-site-subtitle">AWARD ARCHIVE</div>
+                </button>
 
-            <button type="button" class="sync-pill" id="sync-pill-btn" aria-label="開啟 Google 試算表同步設定">
-                <span class="sync-dot" id="sync-dot"></span>
-                <svg class="sync-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <path d="M21 12a9 9 0 1 1-6.219-8.56" stroke-linecap="round"/>
-                </svg>
-                <span id="sync-label">內建典藏</span>
-            </button>
+                <!-- 電腦版水平導覽列 -->
+                <nav class="desktop-nav" aria-label="電腦版主導覽列">
+                    <button type="button" class="desktop-nav-btn is-active" data-nav="home">主頁</button>
+                    <button type="button" class="desktop-nav-btn" data-nav="works">典藏</button>
+                    <button type="button" class="desktop-nav-btn" data-nav="about">關於</button>
+                </nav>
+
+                <!-- 右上角 HowerHunt 專屬月桂勳章 Logo -->
+                <button type="button" class="logo-badge" data-nav="home" title="HowerHunt 榮耀典藏勳章" aria-label="HowerHunt 標誌，點擊返回主頁">
+                    <svg width="26" height="26" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <circle cx="50" cy="50" r="44" stroke="#B08968" stroke-width="1.4" stroke-dasharray="2.5 2.5"/>
+                        <!-- 頂部榮耀星芒 -->
+                        <path d="M50 13 L52.2 18.8 L58 21 L52.2 23.2 L50 29 L47.8 23.2 L42 21 L47.8 18.8 Z" fill="#B08968"/>
+                        <!-- 左右月桂花冠 -->
+                        <path d="M27 36 C21 47 22 59 33 69" stroke="#B08968" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                        <path d="M73 36 C79 47 78 59 67 69" stroke="#B08968" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                        <circle cx="22.5" cy="42" r="2" fill="#B08968"/>
+                        <circle cx="20.5" cy="50" r="2" fill="#B08968"/>
+                        <circle cx="23.5" cy="58" r="2" fill="#B08968"/>
+                        <circle cx="77.5" cy="42" r="2" fill="#B08968"/>
+                        <circle cx="79.5" cy="50" r="2" fill="#B08968"/>
+                        <circle cx="76.5" cy="58" r="2" fill="#B08968"/>
+                        <!-- 中央 H 襯線字標 -->
+                        <rect x="39" y="34" width="4.8" height="29" rx="1.2" fill="#7F5539"/>
+                        <rect x="56.2" y="34" width="4.8" height="29" rx="1.2" fill="#7F5539"/>
+                        <path d="M36.5 34 H46.2 M53.8 34 H63.5 M36.5 63 H46.2 M53.8 63 H63.5" stroke="#7F5539" stroke-width="1.8" stroke-linecap="round"/>
+                        <!-- 穿透獵人之箭 -->
+                        <line x1="33" y1="48.5" x2="67" y2="48.5" stroke="#7F5539" stroke-width="1.8" stroke-linecap="round"/>
+                        <polygon points="65,45.2 71.5,48.5 65,51.8" fill="#7F5539"/>
+                        <line x1="33" y1="45.5" x2="33" y2="51.5" stroke="#7F5539" stroke-width="1.8" stroke-linecap="round"/>
+                        <!-- 底部典藏圓點 -->
+                        <circle cx="50" cy="75" r="2.2" fill="#B08968"/>
+                    </svg>
+                </button>
+            </div>
         </header>
 
-        <!-- 2. 中間獨立捲動主內容區 -->
+        <!-- 2. 主內容區 -->
         <main class="app-main" id="main-scroll">
 
             <!-- ========== 分頁 1：主頁 (Overview) ========== -->
             <section id="view-home" class="view-section is-active">
-                <div class="hero-block">
-                    <div class="eyebrow-row">
-                        <span class="eyebrow-line"></span>
-                        <span class="eyebrow-text" id="home-hero-badge">BOUNTY HUNTER ARCHIVE</span>
-                    </div>
-                    <h1 class="hero-headline" id="home-hero-headline">以文字、設計與光影，&#10;收藏每一次榮耀時刻。</h1>
-                    <p class="hero-desc" id="home-hero-desc">收錄 2022 至 2026 年間參與全國性與地方徵件賽事之獲獎典藏，橫跨古典詩文學、工藝設計、創意影音與人文紀實攝影。</p>
-                </div>
-
-                <!-- 建築三欄統計列 -->
-                <div class="stats-bar">
-                    <div class="stat-cell">
-                        <div class="stat-num" id="stat-total-awards">06</div>
-                        <div class="stat-label">總獲獎數</div>
-                    </div>
-                    <div class="stat-cell">
-                        <div class="stat-num accent" id="stat-total-categories">04</div>
-                        <div class="stat-label">涵蓋領域</div>
-                    </div>
-                    <div class="stat-cell">
-                        <div class="stat-num" id="stat-year-span">22–26</div>
-                        <div class="stat-label">年份跨度</div>
-                    </div>
-                </div>
-
-                <!-- 精選得獎作品 -->
-                <div class="section-block">
-                    <div class="section-head">
+                <div class="container">
+                    <div class="hero-wrap">
                         <div>
-                            <div class="section-en" id="home-featured-subtitle">CURATED WORKS</div>
-                            <h2 class="section-zh" id="home-featured-title">精選得獎作品</h2>
+                            <div class="eyebrow-row">
+                                <span class="eyebrow-line"></span>
+                                <span class="eyebrow-text" id="home-hero-badge">BOUNTY HUNTER ARCHIVE</span>
+                            </div>
+                            <h1 class="hero-headline" id="home-hero-headline">以文字、設計與光影，&#10;收藏每一次榮耀時刻。</h1>
+                            <p class="hero-desc" id="home-hero-desc">收錄參與全國性與地方徵件賽事之獲獎典藏，橫跨古典詩文學、工藝設計、創意影音與人文紀實攝影。</p>
                         </div>
-                        <span class="section-meta" id="curated-count-label">03 Selected</span>
+
+                        <!-- 雙欄建築統計列（僅顯示總獲獎數與涵蓋領域） -->
+                        <div class="stats-bar">
+                            <div class="stat-cell">
+                                <div class="stat-num" id="stat-total-awards">06</div>
+                                <div class="stat-label">總獲獎數</div>
+                            </div>
+                            <div class="stat-cell">
+                                <div class="stat-num accent" id="stat-total-categories">04</div>
+                                <div class="stat-label">涵蓋領域</div>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="curated-list" id="home-curated-list"></div>
+                    <!-- 精選得獎作品 -->
+                    <div class="section-block">
+                        <div class="section-head">
+                            <div>
+                                <div class="section-en" id="home-featured-subtitle">CURATED WORKS</div>
+                                <h2 class="section-zh" id="home-featured-title">精選得獎作品</h2>
+                            </div>
+                            <span class="section-meta" id="curated-count-label">03 Selected</span>
+                        </div>
 
-                    <button type="button" class="primary-cta" data-nav="works">
-                        <span>探索完整典藏</span>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                            <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </button>
+                        <div class="curated-list" id="home-curated-list"></div>
+
+                        <div class="cta-wrap">
+                            <button type="button" class="primary-cta" data-nav="works">
+                                <span>探索完整典藏</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                                    <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <footer class="app-footer">
+                        <div class="footer-rule"></div>
+                        <p class="footer-text" id="home-footer-text">© 2026 HowerHunt · Award Archive</p>
+                    </footer>
                 </div>
-
-                <footer class="app-footer">
-                    <div class="footer-rule"></div>
-                    <p class="footer-text" id="home-footer-text">© 2026 HowerHunt · 與 Google 試算表即時同步</p>
-                </footer>
             </section>
 
             <!-- ========== 分頁 2：典藏 (Archive) ========== -->
             <section id="view-works" class="view-section">
-                <div class="page-pad">
+                <div class="container page-pad">
                     <div class="section-en">COMPLETE ARCHIVE</div>
-                    <h2 class="section-zh" style="margin-bottom: 18px;">得獎作品典藏</h2>
+                    <h2 class="section-zh" style="margin-bottom: 20px;">得獎作品典藏</h2>
 
-                    <div class="search-wrap">
-                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                            <circle cx="11" cy="11" r="7"/>
-                            <path d="M20 20l-3.5-3.5" stroke-linecap="round"/>
-                        </svg>
-                        <input type="text" id="archive-search-input" class="search-input" placeholder="搜尋作品名稱、獎項或主辦單位..." autocomplete="off">
-                    </div>
-
-                    <div class="filter-row">
-                        <div class="category-pills" id="archive-category-pills"></div>
-                        <button type="button" class="sort-btn" id="archive-sort-btn" title="切換年份排序">
-                            <span id="archive-sort-label">最新</span>
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                <path d="M7 15l5 5 5-5M7 9l5-5 5 5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <div class="archive-toolbar">
+                        <div class="search-wrap">
+                            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                                <circle cx="11" cy="11" r="7"/>
+                                <path d="M20 20l-3.5-3.5" stroke-linecap="round"/>
                             </svg>
-                        </button>
+                            <input type="text" id="archive-search-input" class="search-input" placeholder="搜尋作品名稱、獎項或主辦單位..." autocomplete="off">
+                        </div>
+
+                        <div class="filter-row">
+                            <div class="category-pills" id="archive-category-pills"></div>
+                            <button type="button" class="sort-btn" id="archive-sort-btn" title="切換年份排序">
+                                <span id="archive-sort-label">最新</span>
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path d="M7 15l5 5 5-5M7 9l5-5 5 5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="archive-list" id="archive-works-list"></div>
@@ -1470,48 +1774,72 @@
                 </div>
             </section>
 
-            <!-- ========== 分頁 3：關於 (Chronicle & Bio) ========== -->
+            <!-- ========== 分頁 3：關於 (Profile, Collapsible Chronicle & Connect) ========== -->
             <section id="view-about" class="view-section">
-                <div class="about-stack">
-                    <!-- 作者典藏卡 -->
-                    <div class="profile-card">
-                        <div class="profile-head">
-                            <div class="avatar-circle" id="about-avatar">H</div>
-                            <div style="min-width: 0;">
-                                <div class="section-en" style="margin-bottom: 2px;">CREATOR PROFILE</div>
-                                <h2 class="profile-name" id="about-author-name">Hower</h2>
-                                <p class="profile-role" id="about-author-role">跨領域創作者 · 文學／設計／影音／攝影</p>
+                <div class="container about-layout">
+                    <!-- 左欄（手機為上方）：作者典藏卡 + 聯絡與社群 -->
+                    <div class="about-col">
+                        <div class="profile-card">
+                            <div class="profile-head">
+                                <div class="avatar-circle" id="about-avatar">H</div>
+                                <div style="min-width: 0;">
+                                    <div class="section-en" style="margin-bottom: 2px;">CREATOR PROFILE</div>
+                                    <h2 class="profile-name" id="about-author-name">Hower</h2>
+                                    <p class="profile-role" id="about-author-role">跨領域創作者 · 文學／設計／影音／攝影</p>
+                                </div>
+                            </div>
+
+                            <div class="tag-wrap" id="about-author-tags"></div>
+                            <p class="profile-bio" id="about-author-bio"></p>
+
+                            <div class="quote-box" id="about-quote-box">
+                                <span class="quote-mark" aria-hidden="true">“</span>
+                                <p class="quote-text" id="about-author-quote"></p>
                             </div>
                         </div>
 
-                        <div class="tag-wrap" id="about-author-tags"></div>
-                        <p class="profile-bio" id="about-author-bio"></p>
-
-                        <div class="quote-box" id="about-quote-box">
-                            <span class="quote-mark" aria-hidden="true">“</span>
-                            <p class="quote-text" id="about-author-quote"></p>
+                        <!-- 聯絡與社群（支援縮圖） -->
+                        <div id="about-links-section">
+                            <div class="section-en">CONNECT</div>
+                            <h3 class="section-zh" style="margin-bottom: 14px;">聯絡與社群</h3>
+                            <div class="connect-list" id="about-links-list"></div>
                         </div>
                     </div>
 
-                    <!-- 獲獎編年史 -->
-                    <div>
-                        <div class="section-en">AWARDS CHRONICLE</div>
-                        <h3 class="section-zh" id="about-timeline-title" style="margin-bottom: 18px;">獲獎編年史</h3>
-                        <div class="timeline-list" id="about-chronicle-list"></div>
-                    </div>
+                    <!-- 右欄（手機為下方）：可自由收合「獲獎編年史」（預設收合） -->
+                    <div class="about-col">
+                        <div class="chronicle-panel" id="chronicle-panel">
+                            <button type="button" class="chronicle-toggle" id="chronicle-toggle-btn" aria-expanded="false" aria-controls="chronicle-collapse">
+                                <div class="chronicle-toggle-left">
+                                    <div class="section-en" style="margin-bottom: 3px;">AWARDS CHRONICLE</div>
+                                    <div class="chronicle-title-row">
+                                        <h3 class="section-zh" id="about-timeline-title">獲獎編年史</h3>
+                                        <span class="chronicle-count-pill" id="chronicle-count-pill">共 06 筆</span>
+                                    </div>
+                                </div>
+                                <span class="chronicle-toggle-right">
+                                    <span id="chronicle-toggle-text">展開</span>
+                                    <svg class="chronicle-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </span>
+                            </button>
 
-                    <!-- 聯絡與社群 -->
-                    <div id="about-links-section">
-                        <div class="section-en">CONNECT</div>
-                        <h3 class="section-zh" style="margin-bottom: 14px;">聯絡與社群</h3>
-                        <div class="connect-list" id="about-links-list"></div>
+                            <div class="chronicle-collapse" id="chronicle-collapse">
+                                <div class="chronicle-collapse-inner">
+                                    <div class="chronicle-body">
+                                        <div class="timeline-list" id="about-chronicle-list"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
         </main>
 
-        <!-- 3. 底部懸浮導覽列 -->
-        <nav class="nav-shell" aria-label="主導覽列">
+        <!-- 3. 手機版底部懸浮導覽列（電腦版自動隱藏） -->
+        <nav class="nav-shell" aria-label="手機版主導覽列">
             <div class="nav-bar">
                 <button type="button" class="nav-btn is-active" data-nav="home">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -1541,7 +1869,7 @@
             </div>
         </nav>
 
-        <!-- ==================== 作品詳情底部抽屜 ==================== -->
+        <!-- ==================== 作品詳情彈窗（手機底部抽屜／電腦置中彈窗） ==================== -->
         <div class="drawer-backdrop" id="work-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
             <div class="drawer-panel">
                 <div class="drawer-head">
@@ -1578,79 +1906,15 @@
                 </div>
             </div>
         </div>
-
-        <!-- ==================== Google 試算表同步設定抽屜 ==================== -->
-        <div class="drawer-backdrop" id="sheet-drawer" role="dialog" aria-modal="true" aria-label="試算表同步設定">
-            <div class="drawer-panel">
-                <div class="drawer-head">
-                    <span class="drawer-head-title">Google 試算表同步設定</span>
-                    <button type="button" class="drawer-close" data-close-drawer="sheet-drawer" aria-label="關閉設定">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                            <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/>
-                        </svg>
-                    </button>
-                </div>
-                <div class="drawer-body">
-                    <div class="notice-box" id="sync-status-notice">
-                        本網站已綁定您的 Google 試算表。將試算表右上角「共用」設為「知道連結的任何人 → 檢視者」後，修改試算表即可自動同步。
-                    </div>
-
-                    <a id="open-sheet-link" href="https://docs.google.com/spreadsheets/d/1OA_vtmpAh3jzmnPLEvnfwvdmcK-9WGgXSGR6aUxBjb8/edit" target="_blank" rel="noopener noreferrer" class="btn-outline">
-                        <span>開啟我的 Google 試算表</span>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                            <path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </a>
-
-                    <div>
-                        <label class="field-label" for="sheet-url-input">試算表網址或編號</label>
-                        <input type="text" id="sheet-url-input" class="field-input" placeholder="貼上 Google 試算表網址或編號">
-                    </div>
-
-                    <div class="field-grid">
-                        <div>
-                            <label class="field-label" for="settings-tab-input">設定分頁名稱</label>
-                            <input type="text" id="settings-tab-input" class="field-input" value="網站設定">
-                        </div>
-                        <div>
-                            <label class="field-label" for="awards-tab-input">作品分頁名稱</label>
-                            <input type="text" id="awards-tab-input" class="field-input" value="得獎作品">
-                        </div>
-                    </div>
-
-                    <div class="field-grid">
-                        <button type="button" class="btn-solid" id="btn-apply-sheet">立即同步測試</button>
-                        <button type="button" class="btn-soft" id="btn-refresh-sheet">重新抓取資料</button>
-                    </div>
-
-                    <div class="guide-box">
-                        <div><strong>分頁一「網站設定」</strong></div>
-                        <div>標題列：設定項目、內容、說明</div>
-                        <div>支援項目：網站名稱、網站副標題、主頁小標籤、主頁大標題、主頁敘述、精選區標題、精選區副標、歷程區標題、頁尾文字、作者名稱、作者頭銜、作者頭像網址、作者簡介、創作理念、專長標籤、電子信箱、獎金獵人連結、IG連結、Threads連結、其他連結</div>
-                        <div class="guide-divider"></div>
-                        <div><strong>分頁二「得獎作品」</strong></div>
-                        <div>標題列：編號、年份、分類、作品名稱、獲得獎項、主辦單位、首頁精選、封面圖片網址、作品簡介、作品連結</div>
-                        <div>「首頁精選」填「是」會顯示在主頁；封面圖片可直接貼 Google 雲端硬碟公開分享連結。</div>
-                    </div>
-
-                    <div id="clear-override-wrap" class="hidden" style="text-align: center;">
-                        <button type="button" class="link-reset" id="btn-clear-override">恢復檔案預設試算表</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Toast 提示容器 -->
-        <div class="toast-layer" id="toast-layer" aria-live="polite"></div>
     </div>
 
-    <!-- ==================== 純原生 JavaScript（零第三方套件依賴） ==================== -->
+    <!-- ==================== 純原生 JavaScript（靜默即時同步版） ==================== -->
     <script>
     (function () {
         'use strict';
 
         /* =====================================================================
-         * 1. Google 試算表設定（已綁定您目前編輯中的專屬試算表）
+         * 1. Google 試算表設定與固定分類規則
          * ===================================================================== */
         const SHEET_CONFIG = {
             sheetId: '1OA_vtmpAh3jzmnPLEvnfwvdmcK-9WGgXSGR6aUxBjb8',
@@ -1658,10 +1922,13 @@
             awardsTab: '得獎作品'
         };
 
-        const STORAGE_KEY = 'howerhunt_sheet_override_v4';
+        /* 典藏頁固定分類：除文學、影音、攝影外（包含設計與未來新增類別）一律歸類至「其他」 */
+        const PRIMARY_FILTER_CATEGORIES = ['文學', '影音', '攝影'];
+        const ARCHIVE_FILTER_TABS = ['全部', '文學', '影音', '攝影', '其他'];
+
         const FETCH_TIMEOUT_MS = 8000;
 
-        /* 中文與英文設定鍵名對照 */
+        /* 中文與英文設定鍵名對照（新增 5 組聯絡與社群縮圖欄位） */
         const SETTINGS_KEY_MAP = {
             '網站名稱': 'site_title', 'site_title': 'site_title',
             '網站副標題': 'site_subtitle', 'site_subtitle': 'site_subtitle',
@@ -1678,20 +1945,39 @@
             '作者簡介': 'author_bio', 'author_bio': 'author_bio',
             '創作理念': 'author_quote', 'author_quote': 'author_quote',
             '專長標籤': 'author_tags', 'author_tags': 'author_tags',
+
             '電子信箱': 'link_email', 'link_email': 'link_email',
+            '電子信箱縮圖': 'link_email_thumb', 'link_email_thumb': 'link_email_thumb',
+
             '獎金獵人連結': 'link_bounty', 'link_bounty': 'link_bounty',
+            '獎金獵人縮圖': 'link_bounty_thumb', 'link_bounty_thumb': 'link_bounty_thumb',
+
             'ig連結': 'link_instagram', 'link_instagram': 'link_instagram',
+            'ig縮圖': 'link_instagram_thumb', 'link_instagram_thumb': 'link_instagram_thumb',
+
             'threads連結': 'link_threads', 'link_threads': 'link_threads',
-            '其他連結': 'link_other', 'link_other': 'link_other'
+            'threads縮圖': 'link_threads_thumb', 'link_threads_thumb': 'link_threads_thumb',
+
+            '其他連結': 'link_other', 'link_other': 'link_other',
+            '其他連結縮圖': 'link_other_thumb', 'link_other_thumb': 'link_other_thumb'
         };
 
-        /* 預設網站設定 */
+        const IMAGE_SETTING_KEYS = new Set([
+            'author_avatar',
+            'link_bounty_thumb',
+            'link_instagram_thumb',
+            'link_threads_thumb',
+            'link_email_thumb',
+            'link_other_thumb'
+        ]);
+
+        /* 預設網站設定（試算表載入前之備援內容） */
         const DEFAULT_SETTINGS = {
             site_title: 'HowerHunt',
             site_subtitle: 'AWARD ARCHIVE',
             hero_eyebrow: 'BOUNTY HUNTER ARCHIVE',
             hero_headline: '以文字、設計與光影，\n收藏每一次榮耀時刻。',
-            hero_desc: '收錄 2022 至 2026 年間參與全國性與地方徵件賽事之獲獎典藏，橫跨古典詩文學、工藝設計、創意影音與人文紀實攝影。',
+            hero_desc: '收錄參與全國性與地方徵件賽事之獲獎典藏，橫跨古典詩文學、工藝設計、創意影音與人文紀實攝影。',
             featured_title: '精選得獎作品',
             featured_subtitle: 'CURATED WORKS',
             timeline_title: '獲獎編年史',
@@ -1702,14 +1988,19 @@
             author_quote: '以不同媒材與世界對話，讓每一段創作的靈光都被時間溫柔留存。',
             author_tags: '古典詩文學、工業與文化設計、創意短影音、地方人文攝影',
             link_bounty: 'https://bhuntr.com',
+            link_bounty_thumb: '',
             link_instagram: '',
+            link_instagram_thumb: '',
             link_threads: '',
+            link_threads_thumb: '',
             link_email: '',
+            link_email_thumb: '',
             link_other: 'https://sites.google.com/view/howerhunt/%E9%A6%96%E9%A0%81',
-            footer_text: '© 2026 HowerHunt · 與 Google 試算表即時同步'
+            link_other_thumb: '',
+            footer_text: '© 2026 HowerHunt · Award Archive'
         };
 
-        /* 預設真實得獎經歷（6 筆，依時間由新到舊） */
+        /* 預設真實得獎經歷（試算表載入前之備援資料） */
         const DEFAULT_AWARDS = [
             {
                 id: '1',
@@ -1720,7 +2011,7 @@
                 organizer: '臺北市天籟吟社',
                 featured: true,
                 image_url: '',
-                description: '榮獲 2026 年天籟詩獎古典詩創作競賽佳作。\n\n（可於 Google 試算表「得獎作品」分頁隨時補充詩作全文、創作背景與封面圖片網址。）',
+                description: '榮獲 2026 年天籟詩獎古典詩創作競賽佳作。',
                 link: ''
             },
             {
@@ -1732,7 +2023,7 @@
                 organizer: '法務部',
                 featured: false,
                 image_url: '',
-                description: '榮獲法務部主辦 115 年全國學生犯罪預防漫畫與創意短片徵件佳作。\n\n（可於 Google 試算表隨時補充短片簡介、影片連結與封面劇照。）',
+                description: '榮獲法務部主辦 115 年全國學生犯罪預防漫畫與創意短片徵件佳作。',
                 link: ''
             },
             {
@@ -1744,7 +2035,7 @@
                 organizer: '南投縣政府信義鄉公所',
                 featured: true,
                 image_url: '',
-                description: '榮獲南投縣政府信義鄉公所主辦 2026 年看見信義視覺徵件大賽銅牌獎。\n\n（可於 Google 試算表隨時貼上作品圖片網址與拍攝故事。）',
+                description: '榮獲南投縣政府信義鄉公所主辦 2026 年看見信義視覺徵件大賽銅牌獎。',
                 link: ''
             },
             {
@@ -1756,7 +2047,7 @@
                 organizer: '國家陶瓷行業工業設計研究院',
                 featured: true,
                 image_url: '',
-                description: '榮獲國家陶瓷行業工業設計研究院主辦 2026 年海峽兩岸大學生設計工作坊德化專場優秀獎。\n\n（可於 Google 試算表隨時補充陶瓷設計概念說明與展示圖片。）',
+                description: '榮獲國家陶瓷行業工業設計研究院主辦 2026 年海峽兩岸大學生設計工作坊德化專場優秀獎。',
                 link: ''
             },
             {
@@ -1785,21 +2076,19 @@
             }
         ];
 
-        /* 應用程式狀態 */
         const state = {
             currentTab: 'home',
             selectedCategory: '全部',
             sortDesc: true,
+            chronicleOpen: false, // 獲獎編年史預設為收合狀態
+            collapsedYears: new Set(),
             settings: { ...DEFAULT_SETTINGS },
-            awards: [...DEFAULT_AWARDS],
-            syncMessage: '本網站已綁定您的 Google 試算表。將試算表右上角「共用」設為「知道連結的任何人 → 檢視者」即可啟用即時同步。'
+            awards: [...DEFAULT_AWARDS]
         };
 
         /* =====================================================================
-         * 2. 純原生工具函式（含 RFC-4180 CSV 解析器）
+         * 2. 純原生工具函式（含 RFC-4180 CSV 解析器與圖片網址轉換）
          * ===================================================================== */
-
-        /** HTML 實體跳脫，防止 XSS */
         function escapeHTML(value) {
             return String(value ?? '')
                 .replace(/&/g, '&amp;')
@@ -1809,21 +2098,10 @@
                 .replace(/'/g, '&#39;');
         }
 
-        /** 將字串中的 \n 轉換為真實換行 */
         function unescapeNewlines(str) {
             return String(str ?? '').replace(/\\n/g, '\n').trim();
         }
 
-        /** 從網址或純編號擷取 Google Sheet ID */
-        function extractSheetId(input) {
-            const raw = String(input || '').trim();
-            if (!raw) return '';
-            const match = raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-            if (match && match[1]) return match[1];
-            return /^[a-zA-Z0-9-_]{20,}$/.test(raw) ? raw : '';
-        }
-
-        /** 將 Google 雲端硬碟圖片分享網址轉為可直接顯示的圖片網址 */
         function normalizeImageUrl(url) {
             const raw = String(url || '').trim();
             if (!raw) return '';
@@ -1838,10 +2116,20 @@
             return raw;
         }
 
-        /**
-         * 原生 RFC-4180 CSV 解析器（支援多行引號欄位、雙引號跳脫與 UTF-8 BOM）
-         * 不依賴任何外部 CDN 腳本，確保 GitHub Pages 永遠穩定解析
-         */
+        /* 支援在連結欄位中直接用「連結網址 | 縮圖網址」簡寫，或使用獨立縮圖欄位 */
+        function parseLinkAndThumb(rawLink, explicitThumb) {
+            const str = String(rawLink || '').trim();
+            let href = str;
+            let inlineThumb = '';
+            if (str.includes('|')) {
+                const parts = str.split('|').map(p => p.trim());
+                href = parts[0] || '';
+                inlineThumb = parts[1] || '';
+            }
+            const thumb = normalizeImageUrl(explicitThumb || inlineThumb);
+            return { href, thumb };
+        }
+
         function parseCSVToObjects(csvText) {
             const text = String(csvText || '').replace(/^\uFEFF/, '');
             const rows = [];
@@ -1908,7 +2196,6 @@
             return result;
         }
 
-        /** 由資料列依序尋找對應欄位值 */
         function pickField(row, keys) {
             if (!row) return '';
             for (let i = 0; i < keys.length; i++) {
@@ -1920,76 +2207,29 @@
             return '';
         }
 
-        /** 解析精選標記 */
         function parseFeatured(val) {
             const v = String(val || '').trim().toLowerCase();
             return ['true', '1', 'yes', 'y', '是', '精選', 'v', '✓', '✔', '★'].includes(v);
         }
 
-        /** 擷取四位數年份 */
         function extractYear(yearStr) {
             const m = String(yearStr || '').match(/\d{4}/);
             return m ? m[0] : '其他';
         }
 
-        /** 安全讀寫 localStorage */
-        function getSavedOverride() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                return raw ? JSON.parse(raw) : null;
-            } catch (_) {
-                return null;
-            }
-        }
-
-        function setSavedOverride(cfg) {
-            try {
-                if (!cfg) localStorage.removeItem(STORAGE_KEY);
-                else localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
-            } catch (_) {
-                /* 忽略無痕或沙盒環境限制 */
-            }
-        }
-
-        function getActiveSheetConfig() {
-            const override = getSavedOverride();
-            if (override && extractSheetId(override.sheetId)) {
-                return {
-                    sheetId: extractSheetId(override.sheetId),
-                    settingsTab: override.settingsTab || '網站設定',
-                    awardsTab: override.awardsTab || '得獎作品',
-                    isOverride: true
-                };
-            }
-            return {
-                sheetId: extractSheetId(SHEET_CONFIG.sheetId),
-                settingsTab: SHEET_CONFIG.settingsTab || '網站設定',
-                awardsTab: SHEET_CONFIG.awardsTab || '得獎作品',
-                isOverride: false
-            };
-        }
-
-        /** 顯示頂部 Toast 通知 */
-        function showToast(msg, type) {
-            const layer = document.getElementById('toast-layer');
-            if (!layer) return;
-
-            const item = document.createElement('div');
-            item.className = 'toast-item' + (type === 'success' ? ' is-success' : type === 'error' ? ' is-error' : '');
-            item.textContent = msg;
-            layer.appendChild(item);
-
-            requestAnimationFrame(() => item.classList.add('is-show'));
-
-            setTimeout(() => {
-                item.classList.remove('is-show');
-                setTimeout(() => item.remove(), 280);
-            }, 2800);
-        }
-
         /* =====================================================================
-         * 3. 淺咖啡建築幾何 SVG 典藏預設封面產生器
+         * 3. SVG 預設封面與社群預設圖示產生器
          * ===================================================================== */
+        function hashSimple(str) {
+            let h = 0;
+            const s = String(str || '');
+            for (let i = 0; i < s.length; i++) {
+                h = ((h << 5) - h) + s.charCodeAt(i);
+                h |= 0;
+            }
+            return h;
+        }
+
         function buildArtworkSVG(work, indexNum) {
             const cat = String(work.category || '典藏');
             const num = String(indexNum).padStart(2, '0');
@@ -2051,17 +2291,6 @@
             );
         }
 
-        function hashSimple(str) {
-            let h = 0;
-            const s = String(str || '');
-            for (let i = 0; i < s.length; i++) {
-                h = ((h << 5) - h) + s.charCodeAt(i);
-                h |= 0;
-            }
-            return h;
-        }
-
-        /** 渲染封面圖片（圖片載入失敗自動降級顯示建築 SVG） */
         function renderCoverHTML(work, indexNum) {
             const svg = buildArtworkSVG(work, indexNum);
             if (!work.image_url) return svg;
@@ -2072,26 +2301,39 @@
             );
         }
 
-        /* =====================================================================
-         * 4. Google 試算表同步引擎
-         * ===================================================================== */
-        function setSyncPill(mode, label, detailMsg) {
-            const pill = document.getElementById('sync-pill-btn');
-            const dot = document.getElementById('sync-dot');
-            const labelEl = document.getElementById('sync-label');
-            const notice = document.getElementById('sync-status-notice');
-
-            if (detailMsg) state.syncMessage = detailMsg;
-            if (notice) notice.textContent = state.syncMessage;
-            if (!pill || !dot || !labelEl) return;
-
-            labelEl.textContent = label;
-            pill.classList.toggle('is-loading', mode === 'syncing');
-            dot.classList.remove('is-synced', 'is-warn');
-            if (mode === 'synced') dot.classList.add('is-synced');
-            if (mode === 'warn') dot.classList.add('is-warn');
+        /* 社群卡片預設極簡淺咖啡 SVG 圖示（未提供縮圖或縮圖載入失敗時顯示） */
+        function getSocialFallbackIcon(type) {
+            switch (type) {
+                case 'bounty':
+                    return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke-linecap="round"/></svg>';
+                case 'instagram':
+                    return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
+                case 'threads':
+                    return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M15.5 11.5c0 2.5-1.5 4-3.8 4-2 0-3.2-1.2-3.2-2.9 0-1.8 1.4-3 3.4-3 1.7 0 2.9.8 3.6 2.1M15.5 11.5v-1.2c0-2.1-1.3-3.5-3.6-3.5-1.4 0-2.5.5-3.3 1.3" stroke-linecap="round"/></svg>';
+                case 'email':
+                    return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                default:
+                    return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg>';
+            }
         }
 
+        function renderConnectThumbHTML(link) {
+            const fallback = getSocialFallbackIcon(link.type);
+            if (!link.thumb) {
+                return '<div class="connect-thumb"><div class="connect-thumb-fallback">' + fallback + '</div></div>';
+            }
+            return (
+                '<div class="connect-thumb">' +
+                    '<img src="' + escapeHTML(link.thumb) + '" alt="' + escapeHTML(link.label) + '" loading="lazy" ' +
+                    'onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
+                    '<div class="connect-thumb-fallback" style="display:none;">' + fallback + '</div>' +
+                '</div>'
+            );
+        }
+
+        /* =====================================================================
+         * 4. 背景靜默 Google 試算表同步引擎
+         * ===================================================================== */
         async function fetchSheetCSV(sheetId, tabName) {
             const url = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) +
                 '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(tabName) + '&_t=' + Date.now();
@@ -2108,25 +2350,15 @@
                     cache: 'no-store',
                     signal: controller ? controller.signal : undefined
                 });
-            } catch (err) {
-                const e = new Error(err && err.name === 'AbortError' ? 'TIMEOUT' : 'PERMISSION_OR_CORS');
-                e.code = e.message;
-                throw e;
             } finally {
                 if (timer) clearTimeout(timer);
             }
 
-            if (!res.ok) {
-                const e = new Error('HTTP_' + res.status);
-                e.code = (res.status === 401 || res.status === 403 || res.status === 404) ? 'PERMISSION_OR_CORS' : 'HTTP_ERROR';
-                throw e;
-            }
+            if (!res.ok) throw new Error('HTTP_' + res.status);
 
             const text = await res.text();
             if (/^\s*<!doctype html/i.test(text) || /^\s*<html/i.test(text)) {
-                const e = new Error('PERMISSION_OR_CORS');
-                e.code = 'PERMISSION_OR_CORS';
-                throw e;
+                throw new Error('AUTH_REQUIRED');
             }
 
             return parseCSVToObjects(text);
@@ -2137,9 +2369,6 @@
                 const rows = await fetchSheetCSV(sheetId, primaryTab);
                 if (rows.length > 0) return rows;
             } catch (err) {
-                if (err && (err.code === 'PERMISSION_OR_CORS' || err.code === 'TIMEOUT')) {
-                    throw err;
-                }
                 if (!fallbackTab || primaryTab === fallbackTab) throw err;
             }
             if (fallbackTab && primaryTab !== fallbackTab) {
@@ -2148,21 +2377,13 @@
             return [];
         }
 
-        async function syncFromSheet(showFeedback) {
-            const cfg = getActiveSheetConfig();
-            if (!cfg.sheetId) {
-                state.settings = { ...DEFAULT_SETTINGS };
-                state.awards = [...DEFAULT_AWARDS];
-                setSyncPill('demo', '內建典藏', '尚未綁定 Google 試算表，目前顯示內建 6 筆真實得獎經歷。');
-                renderAll();
-                return;
-            }
-
-            setSyncPill('syncing', '同步中...');
+        async function syncFromSheetSilently() {
+            const sheetId = String(SHEET_CONFIG.sheetId || '').trim();
+            if (!sheetId) return;
 
             try {
-                const awardsRows = await fetchTabWithFallback(cfg.sheetId, cfg.awardsTab, 'awards');
-                const settingsRows = await fetchTabWithFallback(cfg.sheetId, cfg.settingsTab, 'settings').catch(() => []);
+                const awardsRows = await fetchTabWithFallback(sheetId, SHEET_CONFIG.awardsTab, 'awards');
+                const settingsRows = await fetchTabWithFallback(sheetId, SHEET_CONFIG.settingsTab, 'settings').catch(() => []);
 
                 const mergedSettings = { ...DEFAULT_SETTINGS };
                 settingsRows.forEach(row => {
@@ -2171,7 +2392,7 @@
                     if (!rawKey) return;
                     const mapped = SETTINGS_KEY_MAP[rawKey] || SETTINGS_KEY_MAP[rawKey.toLowerCase()];
                     if (mapped) {
-                        mergedSettings[mapped] = mapped === 'author_avatar'
+                        mergedSettings[mapped] = IMAGE_SETTING_KEYS.has(mapped)
                             ? normalizeImageUrl(rawVal)
                             : unescapeNewlines(rawVal);
                     }
@@ -2194,32 +2415,12 @@
                     .sort((a, b) => String(b.year).localeCompare(String(a.year)));
 
                 state.settings = mergedSettings;
-                state.awards = parsedAwards.length > 0 ? parsedAwards : [...DEFAULT_AWARDS];
-
-                const okMsg = parsedAwards.length > 0
-                    ? '已成功與您的 Google 試算表同步，共載入 ' + state.awards.length + ' 件得獎作品。'
-                    : '已連上您的 Google 試算表，因「得獎作品」分頁尚無資料，目前先顯示內建 6 件典藏作品。';
-
-                setSyncPill('synced', parsedAwards.length > 0 ? '已同步' : '已連線', okMsg);
+                if (parsedAwards.length > 0) {
+                    state.awards = parsedAwards;
+                }
                 renderAll();
-
-                if (showFeedback) {
-                    showToast(
-                        parsedAwards.length > 0
-                            ? '同步成功，共載入 ' + state.awards.length + ' 件作品'
-                            : '已連上試算表，目前顯示內建 6 件作品',
-                        'success'
-                    );
-                }
             } catch (_) {
-                setSyncPill(
-                    'warn',
-                    '待開啟共用',
-                    '尚未讀取到試算表資料，網站已自動顯示內建的 6 筆真實得獎典藏。請開啟試算表將右上角「共用」設為「知道連結的任何人 → 檢視者」並建立「網站設定」「得獎作品」分頁。'
-                );
-                if (showFeedback) {
-                    showToast('請先將 Google 試算表設為「知道連結的任何人 → 檢視者」', 'error');
-                }
+                /* 網路異常或試算表尚未公開時，靜默保留預設典藏不干擾訪客 */
             }
         }
 
@@ -2257,23 +2458,8 @@
             setText('home-footer-text', s.footer_text || '');
 
             const categories = Array.from(new Set(awards.map(a => a.category).filter(Boolean)));
-            const years = awards
-                .map(a => parseInt(extractYear(a.year), 10))
-                .filter(n => !Number.isNaN(n))
-                .sort((a, b) => a - b);
-
-            let span = '—';
-            if (years.length === 1) {
-                span = String(years[0]);
-            } else if (years.length > 1) {
-                const minY = String(years[0]).slice(-2);
-                const maxY = String(years[years.length - 1]).slice(-2);
-                span = minY === maxY ? String(years[0]) : minY + '–' + maxY;
-            }
-
             setText('stat-total-awards', String(awards.length).padStart(2, '0'));
             setText('stat-total-categories', String(categories.length).padStart(2, '0'));
-            setText('stat-year-span', span);
 
             const featured = awards.filter(a => a.featured);
             const curated = featured.length > 0 ? featured : awards.slice(0, 3);
@@ -2309,14 +2495,14 @@
 
         function renderWorks() {
             const awards = state.awards;
-            const categories = ['全部'].concat(Array.from(new Set(awards.map(a => a.category).filter(Boolean))));
-            if (!categories.includes(state.selectedCategory)) {
+
+            if (!ARCHIVE_FILTER_TABS.includes(state.selectedCategory)) {
                 state.selectedCategory = '全部';
             }
 
             const pillsEl = document.getElementById('archive-category-pills');
             if (pillsEl) {
-                pillsEl.innerHTML = categories.map(cat => {
+                pillsEl.innerHTML = ARCHIVE_FILTER_TABS.map(cat => {
                     const active = state.selectedCategory === cat ? ' is-active' : '';
                     return '<button type="button" class="cat-pill' + active + '" data-cat="' + escapeHTML(cat) + '">' + escapeHTML(cat) + '</button>';
                 }).join('');
@@ -2329,7 +2515,12 @@
 
             const filtered = awards
                 .filter(w => {
-                    if (state.selectedCategory !== '全部' && w.category !== state.selectedCategory) return false;
+                    const workCat = String(w.category || '').trim();
+                    if (state.selectedCategory === '其他') {
+                        if (PRIMARY_FILTER_CATEGORIES.includes(workCat)) return false;
+                    } else if (state.selectedCategory !== '全部') {
+                        if (workCat !== state.selectedCategory) return false;
+                    }
                     if (!keyword) return true;
                     const hay = [w.title, w.award, w.organizer, w.category, w.year, w.description].join(' ').toLowerCase();
                     return hay.includes(keyword);
@@ -2371,6 +2562,16 @@
             }).join('');
         }
 
+        function updateChroniclePanelUI() {
+            const panel = document.getElementById('chronicle-panel');
+            const btn = document.getElementById('chronicle-toggle-btn');
+            const txt = document.getElementById('chronicle-toggle-text');
+            if (!panel || !btn || !txt) return;
+            panel.classList.toggle('is-open', state.chronicleOpen);
+            btn.setAttribute('aria-expanded', state.chronicleOpen ? 'true' : 'false');
+            txt.textContent = state.chronicleOpen ? '收合' : '展開';
+        }
+
         function renderAbout() {
             const s = state.settings;
             const awards = state.awards;
@@ -2389,6 +2590,7 @@
             setText('about-author-role', s.author_title || '');
             setText('about-author-bio', s.author_bio || '');
             setText('about-timeline-title', s.timeline_title || '獲獎編年史');
+            setText('chronicle-count-pill', '共 ' + String(awards.length).padStart(2, '0') + ' 筆');
 
             const tagsEl = document.getElementById('about-author-tags');
             if (tagsEl) {
@@ -2406,7 +2608,8 @@
                 }
             }
 
-            /* 獲獎編年史分組 */
+            /* 獲獎編年史分組（外層與各年份皆支援自由收合） */
+            updateChroniclePanelUI();
             const chronicleEl = document.getElementById('about-chronicle-list');
             if (chronicleEl) {
                 const grouped = {};
@@ -2417,35 +2620,62 @@
                 });
 
                 const sortedYears = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
-                chronicleEl.innerHTML = sortedYears.map(y => (
-                    '<div class="timeline-year-group">' +
-                        '<span class="timeline-dot"></span>' +
-                        '<div class="timeline-year">' + escapeHTML(y) + '</div>' +
-                        '<div class="timeline-items">' +
-                            grouped[y].map(w => (
-                                '<div class="timeline-card" data-work-id="' + escapeHTML(w.id) + '">' +
-                                    '<div class="timeline-card-top">' +
-                                        '<span class="timeline-meta">' + escapeHTML(w.year) + ' · ' + escapeHTML(w.organizer || w.category) + '</span>' +
-                                        '<span class="award-badge">' + escapeHTML(w.award) + '</span>' +
+                chronicleEl.innerHTML = sortedYears.map(y => {
+                    const isCollapsed = state.collapsedYears.has(y);
+                    return (
+                        '<div class="timeline-year-group' + (isCollapsed ? ' is-year-collapsed' : '') + '">' +
+                            '<span class="timeline-dot"></span>' +
+                            '<button type="button" class="timeline-year-btn" data-toggle-year="' + escapeHTML(y) + '" aria-expanded="' + (!isCollapsed) + '">' +
+                                '<span class="timeline-year">' +
+                                    escapeHTML(y) +
+                                    '<span class="timeline-year-count">' + grouped[y].length + ' 件</span>' +
+                                '</span>' +
+                                '<svg class="timeline-year-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">' +
+                                    '<path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>' +
+                                '</svg>' +
+                            '</button>' +
+                            '<div class="timeline-year-collapse">' +
+                                '<div class="timeline-year-inner">' +
+                                    '<div class="timeline-items">' +
+                                        grouped[y].map(w => (
+                                            '<div class="timeline-card" data-work-id="' + escapeHTML(w.id) + '">' +
+                                                '<div class="timeline-card-top">' +
+                                                    '<span class="timeline-meta">' + escapeHTML(w.year) + ' · ' + escapeHTML(w.organizer || w.category) + '</span>' +
+                                                    '<span class="award-badge">' + escapeHTML(w.award) + '</span>' +
+                                                '</div>' +
+                                                '<div class="timeline-title">' + escapeHTML(w.title) + '</div>' +
+                                            '</div>'
+                                        )).join('') +
                                     '</div>' +
-                                    '<div class="timeline-title">' + escapeHTML(w.title) + '</div>' +
-                                '</div>'
-                            )).join('') +
-                        '</div>' +
-                    '</div>'
-                )).join('');
+                                '</div>' +
+                            '</div>' +
+                        '</div>'
+                    );
+                }).join('');
             }
 
-            /* 聯絡與社群 */
+            /* 聯絡與社群（支援縮圖與優雅預設圖示） */
             const linksSec = document.getElementById('about-links-section');
             const linksList = document.getElementById('about-links-list');
             if (linksSec && linksList) {
+                const bountyParsed = parseLinkAndThumb(s.link_bounty, s.link_bounty_thumb);
+                const igParsed = parseLinkAndThumb(s.link_instagram, s.link_instagram_thumb);
+                const threadsParsed = parseLinkAndThumb(s.link_threads, s.link_threads_thumb);
+                const emailParsed = parseLinkAndThumb(s.link_email, s.link_email_thumb);
+                const otherParsed = parseLinkAndThumb(s.link_other, s.link_other_thumb);
+
                 const links = [
-                    { label: '獎金獵人個人檔案', sub: 'Bounty Hunter', href: s.link_bounty },
-                    { label: 'Instagram', sub: 'Visual Journal', href: s.link_instagram },
-                    { label: 'Threads', sub: 'Daily Notes', href: s.link_threads },
-                    { label: '電子信箱聯絡', sub: s.link_email, href: s.link_email ? (s.link_email.startsWith('mailto:') ? s.link_email : 'mailto:' + s.link_email) : '' },
-                    { label: '其他作品與協作平台', sub: 'External Portfolio', href: s.link_other }
+                    { type: 'bounty', label: '獎金獵人個人檔案', sub: 'Bounty Hunter', href: bountyParsed.href, thumb: bountyParsed.thumb },
+                    { type: 'instagram', label: 'Instagram', sub: 'Visual Journal', href: igParsed.href, thumb: igParsed.thumb },
+                    { type: 'threads', label: 'Threads', sub: 'Daily Notes', href: threadsParsed.href, thumb: threadsParsed.thumb },
+                    {
+                        type: 'email',
+                        label: '電子信箱聯絡',
+                        sub: emailParsed.href,
+                        href: emailParsed.href ? (emailParsed.href.startsWith('mailto:') ? emailParsed.href : 'mailto:' + emailParsed.href) : '',
+                        thumb: emailParsed.thumb
+                    },
+                    { type: 'other', label: '其他作品與協作平台', sub: 'External Portfolio', href: otherParsed.href, thumb: otherParsed.thumb }
                 ].filter(item => item.href && String(item.href).trim() !== '');
 
                 if (links.length === 0) {
@@ -2454,9 +2684,12 @@
                     linksSec.classList.remove('hidden');
                     linksList.innerHTML = links.map(link => (
                         '<a class="connect-card" href="' + escapeHTML(link.href) + '" target="_blank" rel="noopener noreferrer">' +
-                            '<div style="min-width:0;">' +
-                                '<div class="connect-label">' + escapeHTML(link.label) + '</div>' +
-                                '<div class="connect-sub">' + escapeHTML(link.sub || '') + '</div>' +
+                            '<div class="connect-left">' +
+                                renderConnectThumbHTML(link) +
+                                '<div class="connect-text">' +
+                                    '<div class="connect-label">' + escapeHTML(link.label) + '</div>' +
+                                    '<div class="connect-sub">' + escapeHTML(link.sub || '') + '</div>' +
+                                '</div>' +
                             '</div>' +
                             '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B08968" stroke-width="1.6" style="flex-shrink:0;">' +
                                 '<path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/>' +
@@ -2468,7 +2701,7 @@
         }
 
         /* =====================================================================
-         * 6. 導覽切換與抽屜控制
+         * 6. 導覽切換與作品詳情控制
          * ===================================================================== */
         function navigateTo(tab) {
             const target = ['home', 'works', 'about'].includes(tab) ? tab : 'home';
@@ -2478,12 +2711,13 @@
                 sec.classList.toggle('is-active', sec.id === 'view-' + target);
             });
 
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                btn.classList.toggle('is-active', btn.dataset.nav === target);
+            document.querySelectorAll('[data-nav]').forEach(btn => {
+                if (btn.classList.contains('nav-btn') || btn.classList.contains('desktop-nav-btn')) {
+                    btn.classList.toggle('is-active', btn.dataset.nav === target);
+                }
             });
 
-            const main = document.getElementById('main-scroll');
-            if (main) main.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function openWorkDrawer(workId) {
@@ -2516,44 +2750,19 @@
             }
 
             document.getElementById('work-drawer').classList.add('is-open');
-        }
-
-        function openSheetDrawer() {
-            const cfg = getActiveSheetConfig();
-            const urlInput = document.getElementById('sheet-url-input');
-            const setInput = document.getElementById('settings-tab-input');
-            const awdInput = document.getElementById('awards-tab-input');
-            const openLink = document.getElementById('open-sheet-link');
-            const clearWrap = document.getElementById('clear-override-wrap');
-            const notice = document.getElementById('sync-status-notice');
-
-            if (urlInput) urlInput.value = cfg.sheetId || '';
-            if (setInput) setInput.value = cfg.settingsTab || '網站設定';
-            if (awdInput) awdInput.value = cfg.awardsTab || '得獎作品';
-            if (notice) notice.textContent = state.syncMessage;
-            if (clearWrap) clearWrap.classList.toggle('hidden', !cfg.isOverride);
-            if (openLink) {
-                if (cfg.sheetId) {
-                    openLink.href = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(cfg.sheetId) + '/edit';
-                    openLink.classList.remove('hidden');
-                } else {
-                    openLink.classList.add('hidden');
-                }
-            }
-
-            document.getElementById('sheet-drawer').classList.add('is-open');
+            document.body.style.overflow = 'hidden';
         }
 
         function closeDrawer(id) {
             const el = document.getElementById(id);
             if (el) el.classList.remove('is-open');
+            document.body.style.overflow = '';
         }
 
         /* =====================================================================
          * 7. 事件委派與初始化
          * ===================================================================== */
         function bindEvents() {
-            /* 導覽按鈕、分類膠囊、作品卡片與關閉抽屜統一事件委派 */
             document.getElementById('app-shell').addEventListener('click', function (e) {
                 const navBtn = e.target.closest('[data-nav]');
                 if (navBtn) {
@@ -2565,6 +2774,27 @@
                 if (catBtn) {
                     state.selectedCategory = catBtn.dataset.cat;
                     renderWorks();
+                    return;
+                }
+
+                /* 獲獎編年史外層自由展開／收合 */
+                const chronicleBtn = e.target.closest('#chronicle-toggle-btn');
+                if (chronicleBtn) {
+                    state.chronicleOpen = !state.chronicleOpen;
+                    updateChroniclePanelUI();
+                    return;
+                }
+
+                /* 獲獎編年史內各年份單獨收合／展開 */
+                const yearToggleBtn = e.target.closest('[data-toggle-year]');
+                if (yearToggleBtn) {
+                    const yearKey = yearToggleBtn.dataset.toggleYear;
+                    if (state.collapsedYears.has(yearKey)) {
+                        state.collapsedYears.delete(yearKey);
+                    } else {
+                        state.collapsedYears.add(yearKey);
+                    }
+                    renderAbout();
                     return;
                 }
 
@@ -2580,15 +2810,11 @@
                     return;
                 }
 
-                if (e.target.id === 'work-drawer' || e.target.id === 'sheet-drawer') {
-                    closeDrawer(e.target.id);
+                if (e.target.id === 'work-drawer') {
+                    closeDrawer('work-drawer');
                 }
             });
 
-            /* 頂部同步膠囊 */
-            document.getElementById('sync-pill-btn').addEventListener('click', openSheetDrawer);
-
-            /* 典藏搜尋、排序、重設 */
             document.getElementById('archive-search-input').addEventListener('input', renderWorks);
             document.getElementById('archive-sort-btn').addEventListener('click', function () {
                 state.sortDesc = !state.sortDesc;
@@ -2600,38 +2826,9 @@
                 renderWorks();
             });
 
-            /* 試算表設定抽屜操作 */
-            document.getElementById('btn-apply-sheet').addEventListener('click', function () {
-                const rawUrl = document.getElementById('sheet-url-input').value;
-                const sheetId = extractSheetId(rawUrl);
-                if (!sheetId) {
-                    showToast('請輸入正確的 Google 試算表網址或編號', 'error');
-                    return;
-                }
-                const settingsTab = document.getElementById('settings-tab-input').value.trim() || '網站設定';
-                const awardsTab = document.getElementById('awards-tab-input').value.trim() || '得獎作品';
-                setSavedOverride({ sheetId, settingsTab, awardsTab });
-                closeDrawer('sheet-drawer');
-                syncFromSheet(true);
-            });
-
-            document.getElementById('btn-refresh-sheet').addEventListener('click', function () {
-                closeDrawer('sheet-drawer');
-                syncFromSheet(true);
-            });
-
-            document.getElementById('btn-clear-override').addEventListener('click', function () {
-                setSavedOverride(null);
-                closeDrawer('sheet-drawer');
-                syncFromSheet(false);
-                showToast('已恢復檔案預設試算表', 'info');
-            });
-
-            /* ESC 關閉抽屜 */
             document.addEventListener('keydown', function (e) {
                 if (e.key === 'Escape') {
                     closeDrawer('work-drawer');
-                    closeDrawer('sheet-drawer');
                 }
             });
         }
@@ -2640,7 +2837,7 @@
             bindEvents();
             renderAll();
             navigateTo('home');
-            syncFromSheet(false);
+            syncFromSheetSilently();
         }
 
         if (document.readyState === 'loading') {
