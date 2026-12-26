@@ -7,7 +7,8 @@
     <meta name="theme-color" content="#FAF6F1">
     <title>HowerHunt | 獎金獵人得獎作品集</title>
 
-    <!-- Google Fonts（離線或載入緩慢時會自動優雅降級為系統明體／黑體） -->
+    <!-- 預先連線至 Google Fonts 與試算表伺服器，加速首次同步 -->
+    <link rel="preconnect" href="https://docs.google.com" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -39,14 +40,13 @@
             --font-display: "Cormorant Garamond", "Noto Serif TC", Georgia, serif;
             --font-sans: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
 
-            /* 手機版採用較修長窄比例（最大 400px 並保留寬裕左右留白）；電腦版展開至 1080px */
             --mobile-frame-max: 400px;
             --container-max: 1080px;
             --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         /* =====================================================================
-         * 2. 全域重設與響應式基底（嚴格防止手機版任何元素橫向撐開或貼邊裁切）
+         * 2. 全域重設與無閃爍進站遮罩 (Zero-Flash Boot Curtain)
          * ===================================================================== */
         *, *::before, *::after {
             box-sizing: border-box;
@@ -101,6 +101,75 @@
             text-decoration: none;
         }
 
+        /* 進站過渡幕布：首次造訪未有快取時優雅遮蔽，待試算表同步後無縫淡出，徹底杜絕預設文字閃現 */
+        .boot-curtain {
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            background-color: var(--paper);
+            background-image: radial-gradient(circle at 50% 42%, rgba(232, 220, 208, 0.5) 0%, transparent 58%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.34s var(--ease-out), visibility 0.34s var(--ease-out);
+        }
+
+        .boot-curtain.is-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .boot-curtain.is-instant-hidden {
+            display: none !important;
+        }
+
+        .boot-emblem {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: rgba(242, 234, 225, 0.78);
+            border: 1px solid rgba(176, 137, 104, 0.36);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: bootBreath 1.6s ease-in-out infinite;
+        }
+
+        .boot-bar {
+            width: 68px;
+            height: 1.5px;
+            background: rgba(176, 137, 104, 0.22);
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .boot-bar::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -40%;
+            width: 45%;
+            height: 100%;
+            background: var(--coffee);
+            animation: bootSlide 1.1s var(--ease-out) infinite;
+        }
+
+        @keyframes bootBreath {
+            0%, 100% { transform: scale(1); opacity: 0.92; }
+            50% { transform: scale(1.04); opacity: 1; }
+        }
+
+        @keyframes bootSlide {
+            0% { left: -45%; }
+            100% { left: 105%; }
+        }
+
         /* 極細微美術館紙質紋理 */
         .paper-grain {
             position: fixed;
@@ -121,7 +190,7 @@
             flex-direction: column;
         }
 
-        /* 關鍵修復：統一由 .container 控制水平寬度與安全留白，絕不被其他 class 覆蓋為 0 */
+        /* 統一由 .container 控制水平寬度與安全留白 */
         .container {
             width: 100%;
             max-width: var(--mobile-frame-max);
@@ -132,7 +201,7 @@
         }
 
         /* =====================================================================
-         * 3. 頂部毛玻璃導覽列（手機簡潔列／電腦完整導覽列 + 右上角專屬 Logo）
+         * 3. 頂部毛玻璃導覽列（左上角伸縮選單 + 品牌 + 電腦導覽 + 右上角 Logo）
          * ===================================================================== */
         .app-header {
             position: sticky;
@@ -150,7 +219,39 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        /* 左上角伸縮選單按鈕 */
+        .menu-toggle-btn {
+            flex-shrink: 0;
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: rgba(242, 234, 225, 0.65);
+            border: 1px solid var(--hairline);
+            color: var(--coffee);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.22s ease, border-color 0.22s ease, transform 0.2s ease;
+        }
+
+        .menu-toggle-btn:hover {
+            background: var(--latte);
+            border-color: var(--hairline-strong);
+        }
+
+        .menu-toggle-btn:active {
+            transform: scale(0.94);
         }
 
         .brand-btn {
@@ -161,26 +262,28 @@
 
         .brand-title {
             font-family: var(--font-serif);
-            font-size: 16.5px;
+            font-size: 16px;
             font-weight: 600;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.05em;
             color: var(--ink-espresso);
             line-height: 1.25;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            min-height: 20px;
         }
 
         .brand-subtitle {
             font-family: var(--font-display);
-            font-size: 10px;
-            letter-spacing: 0.22em;
+            font-size: 9.5px;
+            letter-spacing: 0.2em;
             text-transform: uppercase;
             color: var(--ink-roast);
             margin-top: 2px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            min-height: 12px;
         }
 
         /* 電腦版頂部水平導覽（手機隱藏，768px 以上顯示） */
@@ -232,6 +335,216 @@
         .logo-badge:hover {
             transform: rotate(10deg) scale(1.06);
             border-color: var(--coffee);
+        }
+
+        /* =====================================================================
+         * 3.5 左側伸縮抽屜選單 (Collapsible Editorial Side Drawer)
+         * ===================================================================== */
+        .side-menu-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(43, 33, 27, 0.38);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s var(--ease-out);
+        }
+
+        .side-menu-backdrop.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .side-menu-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 61;
+            width: min(82vw, 304px);
+            background: var(--paper);
+            border-right: 1px solid var(--hairline-strong);
+            box-shadow: 18px 0 48px -14px rgba(43, 33, 27, 0.26);
+            display: flex;
+            flex-direction: column;
+            transform: translateX(-100%);
+            transition: transform 0.36s var(--ease-out);
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        .side-menu-panel.is-open {
+            transform: translateX(0);
+        }
+
+        .side-menu-head {
+            padding: 18px 20px 16px;
+            border-bottom: 1px solid var(--hairline);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .side-menu-brand {
+            min-width: 0;
+        }
+
+        .side-menu-title {
+            font-family: var(--font-serif);
+            font-size: 16.5px;
+            font-weight: 600;
+            color: var(--ink-espresso);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .side-menu-sub {
+            font-family: var(--font-display);
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--bronze);
+            margin-top: 2px;
+        }
+
+        .side-menu-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 18px 18px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .side-menu-group-label {
+            font-family: var(--font-display);
+            font-size: 10px;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--ink-roast);
+            margin: 0 0 8px 8px;
+        }
+
+        .side-menu-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .side-nav-item {
+            width: 100%;
+            padding: 11px 12px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13.5px;
+            color: var(--ink-walnut);
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .side-nav-item:hover {
+            background: rgba(242, 234, 225, 0.72);
+            color: var(--coffee);
+        }
+
+        .side-nav-item.is-active {
+            background: var(--surface);
+            color: var(--coffee);
+            font-weight: 500;
+            box-shadow: 0 4px 14px -8px rgba(43, 33, 27, 0.18);
+            border: 1px solid var(--hairline);
+        }
+
+        .side-nav-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .side-nav-en {
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: 12px;
+            color: var(--bronze);
+        }
+
+        .side-cat-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            padding: 0 4px;
+        }
+
+        .side-cat-chip {
+            padding: 6px 13px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--hairline-strong);
+            font-size: 12px;
+            color: var(--ink-walnut);
+            transition: all 0.2s ease;
+        }
+
+        .side-cat-chip:hover {
+            background: var(--coffee);
+            border-color: var(--coffee);
+            color: #FFFFFF;
+        }
+
+        .side-shortcut-btn {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(242, 234, 225, 0.65);
+            border: 1px solid var(--hairline);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12.5px;
+            color: var(--coffee);
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .side-shortcut-btn:hover {
+            background: var(--latte);
+            border-color: var(--hairline-strong);
+        }
+
+        .side-social-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .side-social-link {
+            padding: 9px 12px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12.5px;
+            color: var(--ink-walnut);
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .side-social-link:hover {
+            background: rgba(242, 234, 225, 0.72);
+            color: var(--coffee);
+        }
+
+        .side-menu-foot {
+            padding: 14px 20px;
+            border-top: 1px solid var(--hairline);
+            font-size: 10.5px;
+            color: var(--ink-roast);
+            letter-spacing: 0.06em;
         }
 
         /* =====================================================================
@@ -365,7 +678,6 @@
             color: var(--ink-roast);
         }
 
-        /* 區塊標題 */
         .section-block {
             padding-top: 22px;
             padding-bottom: 12px;
@@ -405,7 +717,6 @@
             white-space: nowrap;
         }
 
-        /* 精選作品雜誌卡片網格 */
         .curated-list {
             display: grid;
             grid-template-columns: minmax(0, 1fr);
@@ -619,7 +930,6 @@
 
         /* =====================================================================
          * 6. 分頁二：典藏 (Archive / Works)
-         *    僅設定上下間距，完整保留 .container 的左右留白！
          * ===================================================================== */
         .page-pad {
             padding-top: 24px;
@@ -877,7 +1187,6 @@
 
         /* =====================================================================
          * 7. 分頁三：關於 (Profile, Collapsible Chronicle & Connect with Thumbs)
-         *    僅設定上下間距，完整保留 .container 的左右留白！
          * ===================================================================== */
         .about-layout {
             padding-top: 24px;
@@ -1028,9 +1337,7 @@
             overflow-wrap: break-word;
         }
 
-        /* =====================================================================
-         * 可自由收合「獲獎編年史」（預設收合，鎖定 minmax(0, 1fr) 防止撐寬）
-         * ===================================================================== */
+        /* 可自由收合「獲獎編年史」（預設收合） */
         .chronicle-panel {
             width: 100%;
             max-width: 100%;
@@ -1272,9 +1579,7 @@
             word-break: break-word;
         }
 
-        /* =====================================================================
-         * 聯絡與社群卡片（支援自訂縮圖 + 預設藝廊圖示，嚴防長連結撐破）
-         * ===================================================================== */
+        /* 聯絡與社群卡片（支援自訂縮圖） */
         .connect-list {
             display: flex;
             flex-direction: column;
@@ -1371,7 +1676,7 @@
         }
 
         /* =====================================================================
-         * 8. 手機版底部懸浮毛玻璃導覽列（呼應較窄比例，768px 以上自動隱藏）
+         * 8. 手機版底部懸浮毛玻璃導覽列
          * ===================================================================== */
         .nav-shell {
             position: fixed;
@@ -1436,7 +1741,7 @@
         }
 
         /* =====================================================================
-         * 9. 作品詳情彈窗（手機為底部抽屜／電腦為置中精裝視窗）
+         * 9. 作品詳情彈窗（手機底部抽屜／電腦置中彈窗）
          * ===================================================================== */
         .drawer-backdrop {
             position: fixed;
@@ -1610,8 +1915,14 @@
                 gap: 16px;
             }
 
-            .brand-btn {
+            .header-left {
                 flex: 0 1 auto;
+                gap: 14px;
+            }
+
+            .menu-toggle-btn {
+                width: 40px;
+                height: 40px;
             }
 
             .brand-title {
@@ -1631,7 +1942,6 @@
                 height: 44px;
             }
 
-            /* 電腦版隱藏手機底部導覽列 */
             .nav-shell {
                 display: none;
             }
@@ -1640,7 +1950,6 @@
                 padding-bottom: 64px;
             }
 
-            /* 主頁 Hero 與雙欄統計區在電腦版左右並排 */
             .hero-wrap {
                 padding-top: 56px;
                 padding-bottom: 42px;
@@ -1684,7 +1993,6 @@
                 gap: 26px;
             }
 
-            /* 典藏頁電腦版工具列與雙欄卡片網格（不覆蓋 .container 左右留白） */
             .page-pad {
                 padding-top: 44px;
                 padding-bottom: 24px;
@@ -1746,7 +2054,6 @@
                 font-size: 14.5px;
             }
 
-            /* 關於頁電腦版雙欄排版（不覆蓋 .container 左右留白） */
             .about-layout {
                 padding-top: 44px;
                 padding-bottom: 28px;
@@ -1777,7 +2084,6 @@
                 height: 44px;
             }
 
-            /* 電腦版詳情彈窗改為置中對話框 */
             .drawer-backdrop {
                 justify-content: center;
                 padding: 28px;
@@ -1812,18 +2118,55 @@
     </style>
 </head>
 <body>
+    <!-- 進站無縫遮罩：已有快取時瞬間隱形；首次造訪等待試算表同步完成再淡出，絕不閃現預設文字 -->
+    <div class="boot-curtain" id="boot-curtain" aria-hidden="true">
+        <div class="boot-emblem">
+            <svg width="30" height="30" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="44" stroke="#B08968" stroke-width="1.4" stroke-dasharray="2.5 2.5"/>
+                <path d="M50 13 L52.2 18.8 L58 21 L52.2 23.2 L50 29 L47.8 23.2 L42 21 L47.8 18.8 Z" fill="#B08968"/>
+                <path d="M27 36 C21 47 22 59 33 69" stroke="#B08968" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                <path d="M73 36 C79 47 78 59 67 69" stroke="#B08968" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                <rect x="39" y="34" width="4.8" height="29" rx="1.2" fill="#7F5539"/>
+                <rect x="56.2" y="34" width="4.8" height="29" rx="1.2" fill="#7F5539"/>
+                <line x1="33" y1="48.5" x2="67" y2="48.5" stroke="#7F5539" stroke-width="1.8" stroke-linecap="round"/>
+                <polygon points="65,45.2 71.5,48.5 65,51.8" fill="#7F5539"/>
+            </svg>
+        </div>
+        <div class="boot-bar"></div>
+    </div>
+    <script>
+        /* 若瀏覽器已有此試算表的快取資料，在首次繪製前同步隱藏遮罩達成 0 毫秒開啟 */
+        (function () {
+            try {
+                if (localStorage.getItem('howerhunt_cache_v3_1OA_vtmpAh3jzmnPLEvnfwvdmcK-9WGgXSGR6aUxBjb8')) {
+                    var el = document.getElementById('boot-curtain');
+                    if (el) el.classList.add('is-instant-hidden');
+                }
+            } catch (_) {}
+        })();
+    </script>
+
     <div class="paper-grain" aria-hidden="true"></div>
 
     <!-- ==================== 響應式藝廊網站主容器 ==================== -->
     <div class="app-shell" id="app-shell">
 
-        <!-- 1. 頂部固定導覽列（品牌名稱 + 電腦版導覽 + 右上角專屬勳章 Logo） -->
+        <!-- 1. 頂部固定導覽列（左上角伸縮選單 + 品牌名稱 + 電腦版導覽 + 右上角專屬勳章 Logo） -->
         <header class="app-header">
             <div class="container header-inner">
-                <button type="button" class="brand-btn" data-nav="home" aria-label="返回主頁">
-                    <div class="brand-title" id="header-site-title">HowerHunt</div>
-                    <div class="brand-subtitle" id="header-site-subtitle">AWARD ARCHIVE</div>
-                </button>
+                <div class="header-left">
+                    <!-- 左上角伸縮選單按鈕 -->
+                    <button type="button" class="menu-toggle-btn" id="menu-toggle-btn" aria-label="開啟伸縮選單" aria-expanded="false" aria-controls="side-menu-panel">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                            <path d="M4 7h16M4 12h11M4 17h16" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+
+                    <button type="button" class="brand-btn" data-nav="home" aria-label="返回主頁">
+                        <div class="brand-title" id="header-site-title"></div>
+                        <div class="brand-subtitle" id="header-site-subtitle"></div>
+                    </button>
+                </div>
 
                 <!-- 電腦版水平導覽列 -->
                 <nav class="desktop-nav" aria-label="電腦版主導覽列">
@@ -1836,9 +2179,7 @@
                 <button type="button" class="logo-badge" data-nav="home" title="HowerHunt 榮耀典藏勳章" aria-label="HowerHunt 標誌，點擊返回主頁">
                     <svg width="24" height="24" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                         <circle cx="50" cy="50" r="44" stroke="#B08968" stroke-width="1.4" stroke-dasharray="2.5 2.5"/>
-                        <!-- 頂部榮耀星芒 -->
                         <path d="M50 13 L52.2 18.8 L58 21 L52.2 23.2 L50 29 L47.8 23.2 L42 21 L47.8 18.8 Z" fill="#B08968"/>
-                        <!-- 左右月桂花冠 -->
                         <path d="M27 36 C21 47 22 59 33 69" stroke="#B08968" stroke-width="1.8" fill="none" stroke-linecap="round"/>
                         <path d="M73 36 C79 47 78 59 67 69" stroke="#B08968" stroke-width="1.8" fill="none" stroke-linecap="round"/>
                         <circle cx="22.5" cy="42" r="2" fill="#B08968"/>
@@ -1847,20 +2188,94 @@
                         <circle cx="77.5" cy="42" r="2" fill="#B08968"/>
                         <circle cx="79.5" cy="50" r="2" fill="#B08968"/>
                         <circle cx="76.5" cy="58" r="2" fill="#B08968"/>
-                        <!-- 中央 H 襯線字標 -->
                         <rect x="39" y="34" width="4.8" height="29" rx="1.2" fill="#7F5539"/>
                         <rect x="56.2" y="34" width="4.8" height="29" rx="1.2" fill="#7F5539"/>
                         <path d="M36.5 34 H46.2 M53.8 34 H63.5 M36.5 63 H46.2 M53.8 63 H63.5" stroke="#7F5539" stroke-width="1.8" stroke-linecap="round"/>
-                        <!-- 穿透獵人之箭 -->
                         <line x1="33" y1="48.5" x2="67" y2="48.5" stroke="#7F5539" stroke-width="1.8" stroke-linecap="round"/>
                         <polygon points="65,45.2 71.5,48.5 65,51.8" fill="#7F5539"/>
                         <line x1="33" y1="45.5" x2="33" y2="51.5" stroke="#7F5539" stroke-width="1.8" stroke-linecap="round"/>
-                        <!-- 底部典藏圓點 -->
                         <circle cx="50" cy="75" r="2.2" fill="#B08968"/>
                     </svg>
                 </button>
             </div>
         </header>
+
+        <!-- 左側伸縮選單抽屜 -->
+        <div class="side-menu-backdrop" id="side-menu-backdrop" aria-hidden="true"></div>
+        <aside class="side-menu-panel" id="side-menu-panel" role="dialog" aria-modal="true" aria-label="導覽伸縮選單">
+            <div class="side-menu-head">
+                <div class="side-menu-brand">
+                    <div class="side-menu-title" id="side-menu-title"></div>
+                    <div class="side-menu-sub" id="side-menu-sub"></div>
+                </div>
+                <button type="button" class="drawer-close" id="side-menu-close" aria-label="收合選單">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="side-menu-body">
+                <div>
+                    <div class="side-menu-group-label">NAVIGATION</div>
+                    <nav class="side-menu-nav" aria-label="側邊選單頁面導覽">
+                        <button type="button" class="side-nav-item is-active" data-side-nav="home">
+                            <span class="side-nav-left">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v6h-6v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                <span>主頁</span>
+                            </span>
+                            <span class="side-nav-en">Overview</span>
+                        </button>
+                        <button type="button" class="side-nav-item" data-side-nav="works">
+                            <span class="side-nav-left">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                                    <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                                    <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                                    <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                                </svg>
+                                <span>典藏作品</span>
+                            </span>
+                            <span class="side-nav-en">Archive</span>
+                        </button>
+                        <button type="button" class="side-nav-item" data-side-nav="about">
+                            <span class="side-nav-left">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <circle cx="12" cy="8" r="4"/>
+                                    <path d="M5 20a7 7 0 0 1 14 0" stroke-linecap="round"/>
+                                </svg>
+                                <span>關於作者</span>
+                            </span>
+                            <span class="side-nav-en">Profile</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <div>
+                    <div class="side-menu-group-label">CATEGORIES</div>
+                    <div class="side-cat-grid" id="side-menu-categories"></div>
+                </div>
+
+                <div>
+                    <div class="side-menu-group-label">QUICK ACCESS</div>
+                    <button type="button" class="side-shortcut-btn" id="side-jump-chronicle">
+                        <span>展開獲獎編年史</span>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                            <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div id="side-social-group" class="hidden">
+                    <div class="side-menu-group-label">CONNECT</div>
+                    <div class="side-social-list" id="side-social-list"></div>
+                </div>
+            </div>
+
+            <div class="side-menu-foot" id="side-menu-footer"></div>
+        </aside>
 
         <!-- 2. 主內容區 -->
         <main class="app-main" id="main-scroll">
@@ -1872,20 +2287,20 @@
                         <div>
                             <div class="eyebrow-row">
                                 <span class="eyebrow-line"></span>
-                                <span class="eyebrow-text" id="home-hero-badge">BOUNTY HUNTER ARCHIVE</span>
+                                <span class="eyebrow-text" id="home-hero-badge"></span>
                             </div>
-                            <h1 class="hero-headline" id="home-hero-headline">以文字、設計與光影，&#10;收藏每一次榮耀時刻。</h1>
-                            <p class="hero-desc" id="home-hero-desc">收錄參與全國性與地方徵件賽事之獲獎典藏，橫跨古典詩文學、工藝設計、創意影音與人文紀實攝影。</p>
+                            <h1 class="hero-headline" id="home-hero-headline"></h1>
+                            <p class="hero-desc" id="home-hero-desc"></p>
                         </div>
 
                         <!-- 雙欄建築統計列（僅顯示總獲獎數與涵蓋領域） -->
                         <div class="stats-bar">
                             <div class="stat-cell">
-                                <div class="stat-num" id="stat-total-awards">06</div>
+                                <div class="stat-num" id="stat-total-awards"></div>
                                 <div class="stat-label">總獲獎數</div>
                             </div>
                             <div class="stat-cell">
-                                <div class="stat-num accent" id="stat-total-categories">04</div>
+                                <div class="stat-num accent" id="stat-total-categories"></div>
                                 <div class="stat-label">涵蓋領域</div>
                             </div>
                         </div>
@@ -1895,10 +2310,10 @@
                     <div class="section-block">
                         <div class="section-head">
                             <div>
-                                <div class="section-en" id="home-featured-subtitle">CURATED WORKS</div>
-                                <h2 class="section-zh" id="home-featured-title">精選得獎作品</h2>
+                                <div class="section-en" id="home-featured-subtitle"></div>
+                                <h2 class="section-zh" id="home-featured-title"></h2>
                             </div>
-                            <span class="section-meta" id="curated-count-label">03 Selected</span>
+                            <span class="section-meta" id="curated-count-label"></span>
                         </div>
 
                         <div class="curated-list" id="home-curated-list"></div>
@@ -1915,7 +2330,7 @@
 
                     <footer class="app-footer">
                         <div class="footer-rule"></div>
-                        <p class="footer-text" id="home-footer-text">© 2026 HowerHunt · Award Archive</p>
+                        <p class="footer-text" id="home-footer-text"></p>
                     </footer>
                 </div>
             </section>
@@ -1962,11 +2377,11 @@
                     <div class="about-col">
                         <div class="profile-card">
                             <div class="profile-head">
-                                <div class="avatar-circle" id="about-avatar">H</div>
+                                <div class="avatar-circle" id="about-avatar"></div>
                                 <div class="profile-head-info">
                                     <div class="section-en" style="margin-bottom: 2px;">CREATOR PROFILE</div>
-                                    <h2 class="profile-name" id="about-author-name">Hower</h2>
-                                    <p class="profile-role" id="about-author-role">跨領域創作者 · 文學／設計／影音／攝影</p>
+                                    <h2 class="profile-name" id="about-author-name"></h2>
+                                    <p class="profile-role" id="about-author-role"></p>
                                 </div>
                             </div>
 
@@ -1995,7 +2410,7 @@
                                     <div class="section-en" style="margin-bottom: 3px;">AWARDS CHRONICLE</div>
                                     <div class="chronicle-title-row">
                                         <h3 class="section-zh" id="about-timeline-title">獲獎編年史</h3>
-                                        <span class="chronicle-count-pill" id="chronicle-count-pill">共 06 筆</span>
+                                        <span class="chronicle-count-pill" id="chronicle-count-pill"></span>
                                     </div>
                                 </div>
                                 <span class="chronicle-toggle-right">
@@ -2089,27 +2504,33 @@
         </div>
     </div>
 
-    <!-- ==================== 純原生 JavaScript（靜默即時同步版） ==================== -->
+    <!-- ==================== 純原生 JavaScript（極速快取＋靜默同步＋即時數據分析引擎） ==================== -->
     <script>
     (function () {
         'use strict';
 
         /* =====================================================================
-         * 1. Google 試算表設定與固定分類規則
+         * 1. Google 試算表與數據後台設定
          * ===================================================================== */
         const SHEET_CONFIG = {
             sheetId: '1OA_vtmpAh3jzmnPLEvnfwvdmcK-9WGgXSGR6aUxBjb8',
             settingsTab: '網站設定',
-            awardsTab: '得獎作品'
+            awardsTab: '得獎作品',
+            /* 選填備援：也可直接於 Google 試算表「網站設定」新增「數據接收網址」，不需再改程式碼 */
+            fallbackAnalyticsUrl: ''
         };
 
-        /* 典藏頁固定分類：除文學、影音、攝影外（包含設計與未來新增類別）一律歸類至「其他」 */
+        const CACHE_KEY = 'howerhunt_cache_v3_' + SHEET_CONFIG.sheetId;
+        const VISITOR_ID_KEY = 'howerhunt_vid_v1';
+        const SESSION_ID_KEY = 'howerhunt_sid_v1';
+
         const PRIMARY_FILTER_CATEGORIES = ['文學', '影音', '攝影'];
         const ARCHIVE_FILTER_TABS = ['全部', '文學', '影音', '攝影', '其他'];
 
-        const FETCH_TIMEOUT_MS = 8000;
+        const FETCH_TIMEOUT_MS = 6500;
+        const FIRST_BOOT_MAX_WAIT_MS = 2400;
 
-        /* 中文與英文設定鍵名對照（含 5 組聯絡與社群縮圖欄位） */
+        /* 中文與英文設定鍵名對照（含社群縮圖與「數據接收網址」） */
         const SETTINGS_KEY_MAP = {
             '網站名稱': 'site_title', 'site_title': 'site_title',
             '網站副標題': 'site_subtitle', 'site_subtitle': 'site_subtitle',
@@ -2140,7 +2561,13 @@
             'threads縮圖': 'link_threads_thumb', 'link_threads_thumb': 'link_threads_thumb',
 
             '其他連結': 'link_other', 'link_other': 'link_other',
-            '其他連結縮圖': 'link_other_thumb', 'link_other_thumb': 'link_other_thumb'
+            '其他連結縮圖': 'link_other_thumb', 'link_other_thumb': 'link_other_thumb',
+
+            /* Google Apps Script 數據分析後台接收端點 */
+            '數據接收網址': 'analytics_endpoint',
+            '數據後台網址': 'analytics_endpoint',
+            '數據分析網址': 'analytics_endpoint',
+            'analytics_endpoint': 'analytics_endpoint'
         };
 
         const IMAGE_SETTING_KEYS = new Set([
@@ -2152,7 +2579,6 @@
             'link_other_thumb'
         ]);
 
-        /* 預設網站設定（試算表載入前之備援內容） */
         const DEFAULT_SETTINGS = {
             site_title: 'HowerHunt',
             site_subtitle: 'AWARD ARCHIVE',
@@ -2178,82 +2604,46 @@
             link_email_thumb: '',
             link_other: 'https://sites.google.com/view/howerhunt/%E9%A6%96%E9%A0%81',
             link_other_thumb: '',
+            analytics_endpoint: '',
             footer_text: '© 2026 HowerHunt · Award Archive'
         };
 
-        /* 預設真實得獎經歷（試算表載入前之備援資料） */
         const DEFAULT_AWARDS = [
             {
-                id: '1',
-                year: '2026/11',
-                category: '文學',
-                title: '2026年天籟詩獎古典詩創作競賽',
-                award: '佳作',
-                organizer: '臺北市天籟吟社',
-                featured: true,
-                image_url: '',
-                description: '榮獲 2026 年天籟詩獎古典詩創作競賽佳作。',
-                link: ''
+                id: '1', year: '2026/11', category: '文學',
+                title: '2026年天籟詩獎古典詩創作競賽', award: '佳作',
+                organizer: '臺北市天籟吟社', featured: true, image_url: '',
+                description: '榮獲 2026 年天籟詩獎古典詩創作競賽佳作。', link: ''
             },
             {
-                id: '2',
-                year: '2026/11',
-                category: '影音',
-                title: '115年全國學生犯罪預防漫畫與創意短片徵件',
-                award: '佳作',
-                organizer: '法務部',
-                featured: false,
-                image_url: '',
-                description: '榮獲法務部主辦 115 年全國學生犯罪預防漫畫與創意短片徵件佳作。',
-                link: ''
+                id: '2', year: '2026/11', category: '影音',
+                title: '115年全國學生犯罪預防漫畫與創意短片徵件', award: '佳作',
+                organizer: '法務部', featured: false, image_url: '',
+                description: '榮獲法務部主辦 115 年全國學生犯罪預防漫畫與創意短片徵件佳作。', link: ''
             },
             {
-                id: '3',
-                year: '2026/10',
-                category: '攝影',
-                title: '2026年看見信義視覺徵件大賽',
-                award: '銅牌獎',
-                organizer: '南投縣政府信義鄉公所',
-                featured: true,
-                image_url: '',
-                description: '榮獲南投縣政府信義鄉公所主辦 2026 年看見信義視覺徵件大賽銅牌獎。',
-                link: ''
+                id: '3', year: '2026/10', category: '攝影',
+                title: '2026年看見信義視覺徵件大賽', award: '銅牌獎',
+                organizer: '南投縣政府信義鄉公所', featured: true, image_url: '',
+                description: '榮獲南投縣政府信義鄉公所主辦 2026 年看見信義視覺徵件大賽銅牌獎。', link: ''
             },
             {
-                id: '4',
-                year: '2026/07',
-                category: '設計',
-                title: '2026年海峽兩岸大學生設計工作坊德化專場',
-                award: '優秀獎',
-                organizer: '國家陶瓷行業工業設計研究院',
-                featured: true,
-                image_url: '',
-                description: '榮獲國家陶瓷行業工業設計研究院主辦 2026 年海峽兩岸大學生設計工作坊德化專場優秀獎。',
-                link: ''
+                id: '4', year: '2026/07', category: '設計',
+                title: '2026年海峽兩岸大學生設計工作坊德化專場', award: '優秀獎',
+                organizer: '國家陶瓷行業工業設計研究院', featured: true, image_url: '',
+                description: '榮獲國家陶瓷行業工業設計研究院主辦 2026 年海峽兩岸大學生設計工作坊德化專場優秀獎。', link: ''
             },
             {
-                id: '5',
-                year: '2022/12',
-                category: '攝影',
-                title: '2022年政大圖書館週點亮地方之光眼底風景',
-                award: '優選',
-                organizer: '國立政治大學圖書館',
-                featured: false,
-                image_url: '',
-                description: '榮獲國立政治大學圖書館主辦 2022 年政大圖書館週「點亮地方之光・眼底風景」攝影徵件優選。',
-                link: ''
+                id: '5', year: '2022/12', category: '攝影',
+                title: '2022年政大圖書館週點亮地方之光眼底風景', award: '優選',
+                organizer: '國立政治大學圖書館', featured: false, image_url: '',
+                description: '榮獲國立政治大學圖書館主辦 2022 年政大圖書館週「點亮地方之光・眼底風景」攝影徵件優選。', link: ''
             },
             {
-                id: '6',
-                year: '2022/03',
-                category: '影音',
-                title: '2022年HamiVideo有故事的台灣徵件活動',
-                award: '佳作',
-                organizer: '中華電信股份有限公司',
-                featured: false,
-                image_url: '',
-                description: '榮獲中華電信股份有限公司主辦 2022 年 HamiVideo「有故事的台灣」徵件活動佳作。',
-                link: ''
+                id: '6', year: '2022/03', category: '影音',
+                title: '2022年HamiVideo有故事的台灣徵件活動', award: '佳作',
+                organizer: '中華電信股份有限公司', featured: false, image_url: '',
+                description: '榮獲中華電信股份有限公司主辦 2022 年 HamiVideo「有故事的台灣」徵件活動佳作。', link: ''
             }
         ];
 
@@ -2261,15 +2651,144 @@
             currentTab: 'home',
             selectedCategory: '全部',
             sortDesc: true,
-            chronicleOpen: false, // 獲獎編年史預設為收合狀態
+            chronicleOpen: false,
+            sideMenuOpen: false,
             collapsedYears: new Set(),
+            currentWork: null,
             settings: { ...DEFAULT_SETTINGS },
             awards: [...DEFAULT_AWARDS]
         };
 
         /* =====================================================================
-         * 2. 純原生工具函式（含 RFC-4180 CSV 解析器與圖片網址轉換）
+         * 2. 即時網頁數據追蹤引擎（寫入 Google 試算表「數據紀錄」→ 驅動「數據管理」圖表）
          * ===================================================================== */
+        const Analytics = (function () {
+            const queue = [];
+            let endpoint = SHEET_CONFIG.fallbackAnalyticsUrl || '';
+
+            function genId(prefix) {
+                return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+            }
+
+            function getVisitorId() {
+                try {
+                    let id = localStorage.getItem(VISITOR_ID_KEY);
+                    if (!id) {
+                        id = genId('v');
+                        localStorage.setItem(VISITOR_ID_KEY, id);
+                    }
+                    return id;
+                } catch (_) {
+                    return genId('v');
+                }
+            }
+
+            function getSessionId() {
+                try {
+                    let id = sessionStorage.getItem(SESSION_ID_KEY);
+                    if (!id) {
+                        id = genId('s');
+                        sessionStorage.setItem(SESSION_ID_KEY, id);
+                    }
+                    return id;
+                } catch (_) {
+                    return genId('s');
+                }
+            }
+
+            function getDeviceType() {
+                const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+                return (window.innerWidth < 768 || isMobileUA) ? '手機' : '電腦';
+            }
+
+            function getReferrerSource() {
+                const ref = document.referrer || '';
+                if (!ref) return '直接造訪';
+                try {
+                    const host = new URL(ref).hostname;
+                    if (!host || host === window.location.hostname) return '站內導覽';
+                    return host.replace(/^www\./, '');
+                } catch (_) {
+                    return '外部連結';
+                }
+            }
+
+            function dispatch(payload) {
+                if (!endpoint || !/^https:\/\/script\.google\.com\//i.test(endpoint)) return;
+                try {
+                    /* 使用 text/plain + no-cors 避開 CORS 預檢，確保 GitHub Pages 穩定寫入 Google Apps Script */
+                    fetch(endpoint, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        keepalive: true,
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    }).catch(function () {});
+                } catch (_) {}
+            }
+
+            function setEndpoint(url) {
+                const clean = String(url || '').trim();
+                if (!clean || !/^https:\/\/script\.google\.com\//i.test(clean)) return;
+                endpoint = clean;
+                while (queue.length > 0) {
+                    dispatch(queue.shift());
+                }
+            }
+
+            function track(eventType, target, category) {
+                const payload = {
+                    event: String(eventType || 'page_view'),
+                    target: String(target || '').slice(0, 120),
+                    category: String(category || '').slice(0, 40),
+                    device: getDeviceType(),
+                    referrer: getReferrerSource(),
+                    visitorId: getVisitorId(),
+                    sessionId: getSessionId()
+                };
+
+                if (endpoint && /^https:\/\/script\.google\.com\//i.test(endpoint)) {
+                    dispatch(payload);
+                } else if (queue.length < 30) {
+                    queue.push(payload);
+                }
+            }
+
+            return { setEndpoint: setEndpoint, track: track };
+        })();
+
+        /* =====================================================================
+         * 3. 本地高速快取與工具函式
+         * ===================================================================== */
+        function loadCache() {
+            try {
+                const raw = localStorage.getItem(CACHE_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.settings && Array.isArray(parsed.awards)) {
+                    return parsed;
+                }
+            } catch (_) {}
+            return null;
+        }
+
+        function saveCache(settings, awards) {
+            try {
+                localStorage.setItem(CACHE_KEY, JSON.stringify({
+                    settings: settings,
+                    awards: awards,
+                    ts: Date.now()
+                }));
+            } catch (_) {}
+        }
+
+        function hideBootCurtain() {
+            const curtain = document.getElementById('boot-curtain');
+            if (curtain && !curtain.classList.contains('is-hidden')) {
+                curtain.classList.add('is-hidden');
+            }
+        }
+
         function escapeHTML(value) {
             return String(value ?? '')
                 .replace(/&/g, '&amp;')
@@ -2297,7 +2816,6 @@
             return raw;
         }
 
-        /* 支援在連結欄位中直接用「連結網址 | 縮圖網址」簡寫，或使用獨立縮圖欄位 */
         function parseLinkAndThumb(rawLink, explicitThumb) {
             const str = String(rawLink || '').trim();
             let href = str;
@@ -2308,7 +2826,7 @@
                 inlineThumb = parts[1] || '';
             }
             const thumb = normalizeImageUrl(explicitThumb || inlineThumb);
-            return { href, thumb };
+            return { href: href, thumb: thumb };
         }
 
         function parseCSVToObjects(csvText) {
@@ -2399,7 +2917,7 @@
         }
 
         /* =====================================================================
-         * 3. SVG 預設封面與社群預設圖示產生器
+         * 4. SVG 預設封面與社群預設圖示產生器
          * ===================================================================== */
         function hashSimple(str) {
             let h = 0;
@@ -2482,7 +3000,6 @@
             );
         }
 
-        /* 社群卡片預設極簡淺咖啡 SVG 圖示（未提供縮圖或縮圖載入失敗時顯示） */
         function getSocialFallbackIcon(type) {
             switch (type) {
                 case 'bounty':
@@ -2512,8 +3029,30 @@
             );
         }
 
+        function buildSocialLinks(s) {
+            const bountyParsed = parseLinkAndThumb(s.link_bounty, s.link_bounty_thumb);
+            const igParsed = parseLinkAndThumb(s.link_instagram, s.link_instagram_thumb);
+            const threadsParsed = parseLinkAndThumb(s.link_threads, s.link_threads_thumb);
+            const emailParsed = parseLinkAndThumb(s.link_email, s.link_email_thumb);
+            const otherParsed = parseLinkAndThumb(s.link_other, s.link_other_thumb);
+
+            return [
+                { type: 'bounty', label: '獎金獵人個人檔案', sub: 'Bounty Hunter', href: bountyParsed.href, thumb: bountyParsed.thumb },
+                { type: 'instagram', label: 'Instagram', sub: 'Visual Journal', href: igParsed.href, thumb: igParsed.thumb },
+                { type: 'threads', label: 'Threads', sub: 'Daily Notes', href: threadsParsed.href, thumb: threadsParsed.thumb },
+                {
+                    type: 'email',
+                    label: '電子信箱聯絡',
+                    sub: emailParsed.href,
+                    href: emailParsed.href ? (emailParsed.href.startsWith('mailto:') ? emailParsed.href : 'mailto:' + emailParsed.href) : '',
+                    thumb: emailParsed.thumb
+                },
+                { type: 'other', label: '其他作品與協作平台', sub: 'External Portfolio', href: otherParsed.href, thumb: otherParsed.thumb }
+            ].filter(item => item.href && String(item.href).trim() !== '');
+        }
+
         /* =====================================================================
-         * 4. 背景靜默 Google 試算表同步引擎
+         * 5. 並行極速 Google 試算表同步引擎（Promise.all 同步抓取，大幅縮短等待時間）
          * ===================================================================== */
         async function fetchSheetCSV(sheetId, tabName) {
             const url = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) +
@@ -2558,13 +3097,16 @@
             return [];
         }
 
-        async function syncFromSheetSilently() {
+        async function syncFromSheet(hasCachedData) {
             const sheetId = String(SHEET_CONFIG.sheetId || '').trim();
-            if (!sheetId) return;
+            if (!sheetId) return false;
 
             try {
-                const awardsRows = await fetchTabWithFallback(sheetId, SHEET_CONFIG.awardsTab, 'awards');
-                const settingsRows = await fetchTabWithFallback(sheetId, SHEET_CONFIG.settingsTab, 'settings').catch(() => []);
+                /* 同時並行抓取兩個分頁，速度提升約 2 倍 */
+                const [awardsRows, settingsRows] = await Promise.all([
+                    fetchTabWithFallback(sheetId, SHEET_CONFIG.awardsTab, 'awards'),
+                    fetchTabWithFallback(sheetId, SHEET_CONFIG.settingsTab, 'settings').catch(() => [])
+                ]);
 
                 const mergedSettings = { ...DEFAULT_SETTINGS };
                 settingsRows.forEach(row => {
@@ -2595,18 +3137,33 @@
                     }))
                     .sort((a, b) => String(b.year).localeCompare(String(a.year)));
 
-                state.settings = mergedSettings;
-                if (parsedAwards.length > 0) {
-                    state.awards = parsedAwards;
+                const nextAwards = parsedAwards.length > 0 ? parsedAwards : state.awards;
+
+                /* 啟用數據分析接收網址（若試算表有設定） */
+                if (mergedSettings.analytics_endpoint) {
+                    Analytics.setEndpoint(mergedSettings.analytics_endpoint);
                 }
-                renderAll();
+
+                /* 比對內容是否有變更，避免無意義重繪 */
+                const changed = !hasCachedData ||
+                    JSON.stringify(state.settings) !== JSON.stringify(mergedSettings) ||
+                    JSON.stringify(state.awards) !== JSON.stringify(nextAwards);
+
+                state.settings = mergedSettings;
+                state.awards = nextAwards;
+                saveCache(mergedSettings, nextAwards);
+
+                if (changed) {
+                    renderAll();
+                }
+                return true;
             } catch (_) {
-                /* 網路異常或試算表尚未公開時，靜默保留預設典藏不干擾訪客 */
+                return false;
             }
         }
 
         /* =====================================================================
-         * 5. 畫面渲染邏輯
+         * 6. 畫面渲染邏輯
          * ===================================================================== */
         function setText(id, text) {
             const el = document.getElementById(id);
@@ -2614,17 +3171,49 @@
         }
 
         function renderAll() {
-            renderHeader();
+            renderHeaderAndSideMenu();
             renderHome();
             renderWorks();
             renderAbout();
         }
 
-        function renderHeader() {
+        function renderHeaderAndSideMenu() {
             const s = state.settings;
-            document.title = (s.site_title || 'HowerHunt') + ' | 獎金獵人得獎作品集';
-            setText('header-site-title', s.site_title || 'HowerHunt');
-            setText('header-site-subtitle', s.site_subtitle || 'AWARD ARCHIVE');
+            const title = s.site_title || 'HowerHunt';
+            const subtitle = s.site_subtitle || 'AWARD ARCHIVE';
+
+            document.title = title + ' | 獎金獵人得獎作品集';
+            setText('header-site-title', title);
+            setText('header-site-subtitle', subtitle);
+            setText('side-menu-title', title);
+            setText('side-menu-sub', subtitle);
+            setText('side-menu-footer', s.footer_text || '© 2026 HowerHunt');
+
+            /* 側邊選單分類直達按鈕 */
+            const catBox = document.getElementById('side-menu-categories');
+            if (catBox) {
+                catBox.innerHTML = ARCHIVE_FILTER_TABS.map(cat =>
+                    '<button type="button" class="side-cat-chip" data-side-cat="' + escapeHTML(cat) + '">' + escapeHTML(cat) + '</button>'
+                ).join('');
+            }
+
+            /* 側邊選單社群捷徑 */
+            const links = buildSocialLinks(s);
+            const socialGroup = document.getElementById('side-social-group');
+            const socialList = document.getElementById('side-social-list');
+            if (socialGroup && socialList) {
+                if (links.length === 0) {
+                    socialGroup.classList.add('hidden');
+                } else {
+                    socialGroup.classList.remove('hidden');
+                    socialList.innerHTML = links.map(link => (
+                        '<a class="side-social-link" href="' + escapeHTML(link.href) + '" target="_blank" rel="noopener noreferrer" data-social-label="' + escapeHTML(link.label) + '">' +
+                            '<span>' + escapeHTML(link.label) + '</span>' +
+                            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B08968" stroke-width="1.6"><path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+                        '</a>'
+                    )).join('');
+                }
+            }
         }
 
         function renderHome() {
@@ -2789,7 +3378,6 @@
                 }
             }
 
-            /* 獲獎編年史分組（外層與各年份皆支援自由收合） */
             updateChroniclePanelUI();
             const chronicleEl = document.getElementById('about-chronicle-list');
             if (chronicleEl) {
@@ -2835,36 +3423,16 @@
                 }).join('');
             }
 
-            /* 聯絡與社群（支援縮圖與優雅預設圖示） */
             const linksSec = document.getElementById('about-links-section');
             const linksList = document.getElementById('about-links-list');
             if (linksSec && linksList) {
-                const bountyParsed = parseLinkAndThumb(s.link_bounty, s.link_bounty_thumb);
-                const igParsed = parseLinkAndThumb(s.link_instagram, s.link_instagram_thumb);
-                const threadsParsed = parseLinkAndThumb(s.link_threads, s.link_threads_thumb);
-                const emailParsed = parseLinkAndThumb(s.link_email, s.link_email_thumb);
-                const otherParsed = parseLinkAndThumb(s.link_other, s.link_other_thumb);
-
-                const links = [
-                    { type: 'bounty', label: '獎金獵人個人檔案', sub: 'Bounty Hunter', href: bountyParsed.href, thumb: bountyParsed.thumb },
-                    { type: 'instagram', label: 'Instagram', sub: 'Visual Journal', href: igParsed.href, thumb: igParsed.thumb },
-                    { type: 'threads', label: 'Threads', sub: 'Daily Notes', href: threadsParsed.href, thumb: threadsParsed.thumb },
-                    {
-                        type: 'email',
-                        label: '電子信箱聯絡',
-                        sub: emailParsed.href,
-                        href: emailParsed.href ? (emailParsed.href.startsWith('mailto:') ? emailParsed.href : 'mailto:' + emailParsed.href) : '',
-                        thumb: emailParsed.thumb
-                    },
-                    { type: 'other', label: '其他作品與協作平台', sub: 'External Portfolio', href: otherParsed.href, thumb: otherParsed.thumb }
-                ].filter(item => item.href && String(item.href).trim() !== '');
-
+                const links = buildSocialLinks(s);
                 if (links.length === 0) {
                     linksSec.classList.add('hidden');
                 } else {
                     linksSec.classList.remove('hidden');
                     linksList.innerHTML = links.map(link => (
-                        '<a class="connect-card" href="' + escapeHTML(link.href) + '" target="_blank" rel="noopener noreferrer">' +
+                        '<a class="connect-card" href="' + escapeHTML(link.href) + '" target="_blank" rel="noopener noreferrer" data-social-label="' + escapeHTML(link.label) + '">' +
                             '<div class="connect-left">' +
                                 renderConnectThumbHTML(link) +
                                 '<div class="connect-text">' +
@@ -2882,10 +3450,24 @@
         }
 
         /* =====================================================================
-         * 6. 導覽切換與作品詳情控制
+         * 7. 導覽切換、左側伸縮選單與作品詳情控制
          * ===================================================================== */
-        function navigateTo(tab) {
+        const TAB_NAME_MAP = { home: '主頁', works: '典藏', about: '關於' };
+
+        function setSideMenuOpen(open) {
+            state.sideMenuOpen = Boolean(open);
+            const backdrop = document.getElementById('side-menu-backdrop');
+            const panel = document.getElementById('side-menu-panel');
+            const toggleBtn = document.getElementById('menu-toggle-btn');
+            if (backdrop) backdrop.classList.toggle('is-open', state.sideMenuOpen);
+            if (panel) panel.classList.toggle('is-open', state.sideMenuOpen);
+            if (toggleBtn) toggleBtn.setAttribute('aria-expanded', state.sideMenuOpen ? 'true' : 'false');
+            document.body.style.overflow = state.sideMenuOpen ? 'hidden' : '';
+        }
+
+        function navigateTo(tab, silentTrack) {
             const target = ['home', 'works', 'about'].includes(tab) ? tab : 'home';
+            const changed = state.currentTab !== target;
             state.currentTab = target;
 
             document.querySelectorAll('.view-section').forEach(sec => {
@@ -2898,6 +3480,14 @@
                 }
             });
 
+            document.querySelectorAll('[data-side-nav]').forEach(btn => {
+                btn.classList.toggle('is-active', btn.dataset.sideNav === target);
+            });
+
+            if (!silentTrack && changed) {
+                Analytics.track('tab_view', TAB_NAME_MAP[target] || target, '');
+            }
+
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -2905,6 +3495,7 @@
             const idx = state.awards.findIndex(w => String(w.id) === String(workId));
             if (idx === -1) return;
             const work = state.awards[idx];
+            state.currentWork = work;
 
             setText('drawer-index-label', 'No. ' + String(idx + 1).padStart(2, '0'));
             setText('drawer-award-badge', work.award || '得獎');
@@ -2932,19 +3523,79 @@
 
             document.getElementById('work-drawer').classList.add('is-open');
             document.body.style.overflow = 'hidden';
+
+            Analytics.track('work_view', work.title, work.category);
         }
 
         function closeDrawer(id) {
             const el = document.getElementById(id);
             if (el) el.classList.remove('is-open');
-            document.body.style.overflow = '';
+            if (!state.sideMenuOpen) {
+                document.body.style.overflow = '';
+            }
         }
 
         /* =====================================================================
-         * 7. 事件委派與初始化
+         * 8. 事件委派與無閃爍初始化流程
          * ===================================================================== */
         function bindEvents() {
             document.getElementById('app-shell').addEventListener('click', function (e) {
+                /* 左上角伸縮選單開關 */
+                if (e.target.closest('#menu-toggle-btn')) {
+                    setSideMenuOpen(!state.sideMenuOpen);
+                    return;
+                }
+                if (e.target.closest('#side-menu-close') || e.target.id === 'side-menu-backdrop') {
+                    setSideMenuOpen(false);
+                    return;
+                }
+
+                /* 側邊選單頁面切換 */
+                const sideNavBtn = e.target.closest('[data-side-nav]');
+                if (sideNavBtn) {
+                    setSideMenuOpen(false);
+                    navigateTo(sideNavBtn.dataset.sideNav);
+                    return;
+                }
+
+                /* 側邊選單分類直達 */
+                const sideCatBtn = e.target.closest('[data-side-cat]');
+                if (sideCatBtn) {
+                    const cat = sideCatBtn.dataset.sideCat;
+                    state.selectedCategory = cat;
+                    setSideMenuOpen(false);
+                    navigateTo('works');
+                    renderWorks();
+                    Analytics.track('category_filter', cat, cat);
+                    return;
+                }
+
+                /* 側邊選單直達「獲獎編年史」 */
+                if (e.target.closest('#side-jump-chronicle')) {
+                    setSideMenuOpen(false);
+                    state.chronicleOpen = true;
+                    navigateTo('about');
+                    updateChroniclePanelUI();
+                    setTimeout(function () {
+                        const panel = document.getElementById('chronicle-panel');
+                        if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 180);
+                    return;
+                }
+
+                /* 社群連結點擊追蹤 */
+                const socialLink = e.target.closest('[data-social-label]');
+                if (socialLink) {
+                    Analytics.track('social_click', socialLink.dataset.socialLabel, '社群');
+                    return;
+                }
+
+                /* 作品外部連結點擊追蹤 */
+                if (e.target.closest('#drawer-link') && state.currentWork) {
+                    Analytics.track('work_link_click', state.currentWork.title, state.currentWork.category);
+                    return;
+                }
+
                 const navBtn = e.target.closest('[data-nav]');
                 if (navBtn) {
                     navigateTo(navBtn.dataset.nav);
@@ -2953,12 +3604,13 @@
 
                 const catBtn = e.target.closest('[data-cat]');
                 if (catBtn) {
-                    state.selectedCategory = catBtn.dataset.cat;
+                    const cat = catBtn.dataset.cat;
+                    state.selectedCategory = cat;
                     renderWorks();
+                    Analytics.track('category_filter', cat, cat);
                     return;
                 }
 
-                /* 獲獎編年史外層自由展開／收合 */
                 const chronicleBtn = e.target.closest('#chronicle-toggle-btn');
                 if (chronicleBtn) {
                     state.chronicleOpen = !state.chronicleOpen;
@@ -2966,7 +3618,6 @@
                     return;
                 }
 
-                /* 獲獎編年史內各年份單獨收合／展開 */
                 const yearToggleBtn = e.target.closest('[data-toggle-year]');
                 if (yearToggleBtn) {
                     const yearKey = yearToggleBtn.dataset.toggleYear;
@@ -3010,15 +3661,43 @@
             document.addEventListener('keydown', function (e) {
                 if (e.key === 'Escape') {
                     closeDrawer('work-drawer');
+                    if (state.sideMenuOpen) setSideMenuOpen(false);
                 }
             });
         }
 
-        function init() {
+        async function init() {
             bindEvents();
-            renderAll();
-            navigateTo('home');
-            syncFromSheetSilently();
+
+            /* 記錄本次進站造訪事件（待取得數據接收網址後會自動背景送出） */
+            Analytics.track('page_view', '主頁', '');
+
+            const cached = loadCache();
+            if (cached) {
+                /* 有快取：0 毫秒直接渲染您試算表最新資料，完全不顯示過渡幕布或預設文字 */
+                state.settings = { ...DEFAULT_SETTINGS, ...cached.settings };
+                state.awards = cached.awards.length > 0 ? cached.awards : [...DEFAULT_AWARDS];
+                if (state.settings.analytics_endpoint) {
+                    Analytics.setEndpoint(state.settings.analytics_endpoint);
+                }
+                renderAll();
+                navigateTo('home', true);
+                hideBootCurtain();
+
+                /* 背景靜默更新最新變動 */
+                syncFromSheet(true);
+            } else {
+                /* 首次造訪無快取：維持淺咖啡幕布，先等試算表並行載入完（上限 2.4 秒）再一次淡出呈現 */
+                const syncPromise = syncFromSheet(false);
+                const maxWait = new Promise(resolve => setTimeout(resolve, FIRST_BOOT_MAX_WAIT_MS));
+
+                await Promise.race([syncPromise, maxWait]);
+
+                /* 若 2.4 秒內尚未回傳或離線，優雅顯示備援內容並淡出，待回傳後再靜默更新 */
+                renderAll();
+                navigateTo('home', true);
+                hideBootCurtain();
+            }
         }
 
         if (document.readyState === 'loading') {
